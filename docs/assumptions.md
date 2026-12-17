@@ -17,7 +17,7 @@ The ST0525 DBS CA1 brief requires reviews only after a completed purchase, owner
 | Assumption | Why | How it is handled |
 | --- | --- | --- |
 | Replies may have multiple levels | Keeps replies to replies in the same discussion. | **In schema:** `parent_comment_id` points to another comment; `NULL` means top-level. The composite foreign key keeps a reply in its parent's review. |
-| Non-blank active comment text | Prevents empty or meaningless comments. | **In schema:** a text-state `CHECK` rejects blank strings, but currently permits `NULL` for active comments; see the implementation note. **Planned:** `create_comment` validates text and the constraint is corrected. |
+| Non-blank active comment text | Prevents empty or meaningless comments. | **Verified schema:** `ck_comment_text_state` requires non-NULL, non-blank text and a NULL `deleted_at` for active comments. Deleted comments require NULL text and a non-NULL `deleted_at`. Routine validation remains **planned**. |
 | Deleting one comment keeps its replies | Replies may belong to other members and should remain visible. The original comment text should be removed. | **In schema:** `is_deleted`, nullable `comment_text`, and `deleted_at`. **Planned:** the delete routine sets the deleted flag and timestamp and clears the text. |
 | Reject repeated deletion of a deleted comment | Avoids unnecessary updates and gives the member a clear explanation. | **Planned:** `delete_comment` checks `is_deleted` before updating the row. |
 | Show a placeholder for a deleted comment | Explains why replies remain under a comment with no original text. | **Planned:** display `This comment was deleted by its author.` without storing it as `comment_text`. |
@@ -26,8 +26,8 @@ The ST0525 DBS CA1 brief requires reviews only after a completed purchase, owner
 
 Deleting an **entire review** is an assignment requirement, not an assumption: its `ON DELETE CASCADE` foreign key permanently removes all comments and replies on that review.
 
-## Implementation note
+## Schema testing and remaining work
 
-The review-author commenting rule and the restrictions on who may change or delete reviews and comments are requirements from the brief. They will be checked in PostgreSQL functions or procedures, alongside completed-purchase validation. The application will pass the authenticated member ID and display database error messages. These routines and the deleted-comment display are not implemented yet.
+The pgAdmin run of [02_schema_tests.sql](../ecommerce/sql/02_schema_tests.sql) passed all **31 schema validation tests with zero failures**. It verified that soft deletion removes the original text while preserving nested reply links, physical parent deletion preserves direct replies with a NULL parent ID, and deleting a review cascades to all its comments and replies. The test transaction was rolled back, so its test data changes were not kept.
 
-The current comment `CHECK` constraint does not fully reject `NULL` text on an *active* comment because PostgreSQL permits an unknown `CHECK` result. This needs an explicit `comment_text IS NOT NULL` condition in a later schema correction; the proposed routine will also reject blank active text.
+Completed-purchase eligibility, review/comment ownership, review-author commenting restrictions, repeated-deletion handling, and rejecting new replies to deleted comments still require **planned PostgreSQL functions or procedures**. Passing schema tests does not verify these business rules or application behavior. The application will later pass the authenticated member ID, display database errors, and render the deleted-comment placeholder.
