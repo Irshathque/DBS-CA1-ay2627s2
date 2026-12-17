@@ -95,15 +95,22 @@ CREATE TABLE public.comment (
     review_id INTEGER NOT NULL,
     member_id INTEGER NOT NULL,
     parent_comment_id INTEGER,
-    comment_text TEXT NOT NULL,
+    comment_text TEXT,
     created_at TIMESTAMP WITHOUT TIME ZONE NOT NULL DEFAULT now(),
+    is_deleted BOOLEAN NOT NULL DEFAULT FALSE,
+    deleted_at TIMESTAMP WITHOUT TIME ZONE,
     CONSTRAINT fk_comment_review FOREIGN KEY (review_id) REFERENCES public.review(id) ON DELETE CASCADE,
     CONSTRAINT fk_comment_member FOREIGN KEY (member_id) REFERENCES public.member(id),
     -- Required for the composite self-referencing foreign key.
     CONSTRAINT uq_comment_id_review UNIQUE (id, review_id),
     CONSTRAINT fk_comment_parent_review FOREIGN KEY (parent_comment_id, review_id)
-        REFERENCES public.comment(id, review_id) ON DELETE CASCADE,
-    CONSTRAINT ck_comment_text_not_blank CHECK (length(btrim(comment_text)) > 0),
+        REFERENCES public.comment(id, review_id) ON DELETE SET NULL (parent_comment_id),
+    CONSTRAINT ck_comment_text_state CHECK (
+        (is_deleted = FALSE AND comment_text IS NOT NULL
+            AND length(btrim(comment_text)) > 0 AND deleted_at IS NULL)
+        OR
+        (is_deleted = TRUE AND comment_text IS NULL AND deleted_at IS NOT NULL)
+    ),
     CONSTRAINT ck_comment_parent_not_self CHECK (parent_comment_id IS NULL OR parent_comment_id <> id)
 );
 
