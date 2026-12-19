@@ -17,6 +17,7 @@ DECLARE
     v_after_count BIGINT;
     v_purchase_count BIGINT;
     v_test RECORD;
+    v_expected_state TEXT;
     v_error_state TEXT;
     v_error_message TEXT;
     v_passed INTEGER := 0;
@@ -164,6 +165,7 @@ BEGIN
                 (chr(9) || ' ' || chr(10))::TEXT, 'Please enter your review.')
         ) AS tests(name, member_id, product_id, rating, review_text, expected_message)
     LOOP
+        v_expected_state := CASE WHEN v_test.name = 'duplicate review' THEN 'RV001' ELSE 'P0001' END;
         SELECT COUNT(*) INTO v_before_count FROM public.review;
         BEGIN
             PERFORM public.create_review(v_test.member_id, v_test.product_id,
@@ -174,12 +176,12 @@ BEGIN
         EXCEPTION WHEN OTHERS THEN
             GET STACKED DIAGNOSTICS v_error_state = RETURNED_SQLSTATE,
                 v_error_message = MESSAGE_TEXT;
-            IF v_error_state = 'P0001' AND v_error_message = v_test.expected_message THEN
+            IF v_error_state = v_expected_state AND v_error_message = v_test.expected_message THEN
                 RAISE NOTICE 'PASS: % rejected with expected message', v_test.name;
                 v_passed := v_passed + 1;
             ELSE
-                RAISE NOTICE 'FAIL: %: expected "%", got [%] "%"', v_test.name,
-                    v_test.expected_message, v_error_state, v_error_message;
+                RAISE NOTICE 'FAIL: %: expected [%] "%", got [%] "%"', v_test.name,
+                    v_expected_state, v_test.expected_message, v_error_state, v_error_message;
                 v_failed := v_failed + 1;
             END IF;
         END;

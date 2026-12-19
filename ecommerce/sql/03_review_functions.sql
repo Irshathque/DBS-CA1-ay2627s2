@@ -13,6 +13,7 @@ CREATE OR REPLACE FUNCTION public.create_review (
 DECLARE
     v_review_id INTEGER;
     v_constraint_name TEXT;
+    v_duplicate_message CONSTANT TEXT := 'You have already reviewed this product.';
 BEGIN
     IF p_member_id IS NULL OR NOT EXISTS (
         SELECT 1 FROM public.member WHERE id = p_member_id
@@ -46,7 +47,7 @@ BEGIN
         SELECT 1 FROM public.review
         WHERE member_id = p_member_id AND product_id = p_product_id
     ) THEN
-        RAISE EXCEPTION 'You have already reviewed this product.';
+        RAISE EXCEPTION USING MESSAGE = v_duplicate_message, ERRCODE = 'RV001';
     END IF;
 
     IF p_rating IS NULL THEN
@@ -72,7 +73,7 @@ EXCEPTION
     WHEN unique_violation THEN
         GET STACKED DIAGNOSTICS v_constraint_name = CONSTRAINT_NAME;
         IF v_constraint_name = 'uq_review_member_product' THEN
-            RAISE EXCEPTION 'You have already reviewed this product.';
+            RAISE EXCEPTION USING MESSAGE = v_duplicate_message, ERRCODE = 'RV001';
         END IF;
         RAISE;
 END;
