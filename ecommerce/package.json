@@ -5,7 +5,9 @@
   "main": "app.js",
   "scripts": {
     "start": "node app.js",
-    "dev": "nodemon app.js"
+    "dev": "nodemon app.js",
+    "db:update": "node scripts/updateDatabase.js",
+    "db:test": "node scripts/testDatabase.js"
   },
   "dependencies": {
     "bcrypt": "^5.1.1",
