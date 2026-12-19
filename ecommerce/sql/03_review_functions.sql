@@ -1,0 +1,80 @@
+-- ============================================
+-- REVIEW FUNCTIONS
+-- ============================================
+
+-- Creates one review for a product the member has bought in a completed order.
+-- The UNIQUE constraint also protects against concurrent duplicate requests.
+CREATE OR REPLACE FUNCTION public.create_review (
+    p_member_id INTEGER,
+    p_product_id INTEGER,
+    p_rating NUMERIC,
+    p_review_text TEXT
+) RETURNS INTEGER AS $$
+DECLARE
+    v_review_id INTEGER;
+    v_constraint_name TEXT;
+    v_duplicate_message CONSTANT TEXT := 'You have already reviewed this product.';
+BEGIN
+    IF p_member_id IS NULL OR NOT EXISTS (
+        SELECT 1 FROM public.member WHERE id = p_member_id
+    ) THEN
+        RAISE EXCEPTION 'Your account could not be found. Please log in again.';
+    END IF;
+
+    IF p_product_id IS NULL THEN
+        RAISE EXCEPTION 'Please select a product.';
+    END IF;
+
+    IF NOT EXISTS (
+        SELECT 1 FROM public.product WHERE id = p_product_id
+    ) THEN
+        RAISE EXCEPTION 'The selected product does not exist.';
+    END IF;
+
+    -- An earlier incomplete order does not qualify; one completed order does.
+    IF NOT EXISTS (
+        SELECT 1
+        FROM public.sale_order AS so
+        JOIN public.sale_order_item AS soi ON soi.sale_order_id = so.id
+        WHERE so.member_id = p_member_id
+            AND soi.product_id = p_product_id
+            AND so.status = 'COMPLETED'
+    ) THEN
+        RAISE EXCEPTION 'You can only review products you have purchased in a completed order.';
+    END IF;
+
+    IF EXISTS (
+        SELECT 1 FROM public.review
+        WHERE member_id = p_member_id AND product_id = p_product_id
+    ) THEN
+        RAISE EXCEPTION USING MESSAGE = v_duplicate_message, ERRCODE = 'RV001';
+    END IF;
+
+    IF p_rating IS NULL THEN
+        RAISE EXCEPTION 'Please select a rating.';
+    END IF;
+
+    IF p_rating < 1 OR p_rating > 5
+        OR p_rating <> trunc(p_rating) THEN
+        RAISE EXCEPTION 'Please select a rating between 1 and 5 stars.';
+    END IF;
+
+    -- [:space:] also rejects tabs and line breaks, not just ordinary spaces.
+    IF p_review_text IS NULL OR p_review_text !~ '[^[:space:]]' THEN
+        RAISE EXCEPTION 'Please enter your review.';
+    END IF;
+
+    INSERT INTO public.review (member_id, product_id, rating, review_text)
+    VALUES (p_member_id, p_product_id, p_rating::SMALLINT, p_review_text)
+    RETURNING id INTO v_review_id;
+
+    RETURN v_review_id;
+EXCEPTION
+    WHEN unique_violation THEN
+        GET STACKED DIAGNOSTICS v_constraint_name = CONSTRAINT_NAME;
+        IF v_constraint_name = 'uq_review_member_product' THEN
+            RAISE EXCEPTION USING MESSAGE = v_duplicate_message, ERRCODE = 'RV001';
+        END IF;
+        RAISE;
+END;
+$$ LANGUAGE PLPGSQL;
