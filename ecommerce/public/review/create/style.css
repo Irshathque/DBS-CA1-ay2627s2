@@ -141,6 +141,11 @@ body {
   transition: border-color 0.2s, box-shadow 0.2s;
 }
 
+.form-group select.placeholder-selected,
+.form-group select option:disabled { color: #666; }
+
+.form-group select option:not(:disabled) { color: #333; }
+
 .form-group textarea {
   min-height: 140px;
   resize: vertical;

@@ -9,7 +9,7 @@ const createReview = async (req, res) => {
     return res.status(201).json({ success: true, reviewId });
   } catch (err) {
     if (err.code === "P0001") {
-      const status = err.message.includes("has already reviewed product") ? 409 : 400;
+      const status = err.message === "You have already reviewed this product." ? 409 : 400;
       return res.status(status).json({ success: false, message: err.message });
     }
 

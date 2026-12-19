@@ -17,13 +17,17 @@ BEGIN
     IF p_member_id IS NULL OR NOT EXISTS (
         SELECT 1 FROM public.member WHERE id = p_member_id
     ) THEN
-        RAISE EXCEPTION 'Member % does not exist', p_member_id;
+        RAISE EXCEPTION 'Your account could not be found. Please log in again.';
     END IF;
 
-    IF p_product_id IS NULL OR NOT EXISTS (
+    IF p_product_id IS NULL THEN
+        RAISE EXCEPTION 'Please select a product.';
+    END IF;
+
+    IF NOT EXISTS (
         SELECT 1 FROM public.product WHERE id = p_product_id
     ) THEN
-        RAISE EXCEPTION 'Product % does not exist', p_product_id;
+        RAISE EXCEPTION 'The selected product does not exist.';
     END IF;
 
     -- An earlier incomplete order does not qualify; one completed order does.
@@ -35,26 +39,28 @@ BEGIN
             AND soi.product_id = p_product_id
             AND so.status = 'COMPLETED'
     ) THEN
-        RAISE EXCEPTION 'Member % has not purchased product % in a completed order',
-            p_member_id, p_product_id;
+        RAISE EXCEPTION 'You can only review products you have purchased in a completed order.';
     END IF;
 
     IF EXISTS (
         SELECT 1 FROM public.review
         WHERE member_id = p_member_id AND product_id = p_product_id
     ) THEN
-        RAISE EXCEPTION 'Member % has already reviewed product %',
-            p_member_id, p_product_id;
+        RAISE EXCEPTION 'You have already reviewed this product.';
     END IF;
 
-    IF p_rating IS NULL OR p_rating < 1 OR p_rating > 5
+    IF p_rating IS NULL THEN
+        RAISE EXCEPTION 'Please select a rating.';
+    END IF;
+
+    IF p_rating < 1 OR p_rating > 5
         OR p_rating <> trunc(p_rating) THEN
-        RAISE EXCEPTION 'Rating must be a whole number from 1 to 5';
+        RAISE EXCEPTION 'Please select a rating between 1 and 5 stars.';
     END IF;
 
     -- [:space:] also rejects tabs and line breaks, not just ordinary spaces.
     IF p_review_text IS NULL OR p_review_text !~ '[^[:space:]]' THEN
-        RAISE EXCEPTION 'Review text must not be blank';
+        RAISE EXCEPTION 'Please enter your review.';
     END IF;
 
     INSERT INTO public.review (member_id, product_id, rating, review_text)
@@ -66,8 +72,7 @@ EXCEPTION
     WHEN unique_violation THEN
         GET STACKED DIAGNOSTICS v_constraint_name = CONSTRAINT_NAME;
         IF v_constraint_name = 'uq_review_member_product' THEN
-            RAISE EXCEPTION 'Member % has already reviewed product %',
-                p_member_id, p_product_id;
+            RAISE EXCEPTION 'You have already reviewed this product.';
         END IF;
         RAISE;
 END;

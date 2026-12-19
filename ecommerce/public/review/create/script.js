@@ -7,6 +7,8 @@ document.addEventListener("DOMContentLoaded", () => {
 
   document.getElementById("navUsername").textContent = localStorage.getItem("username") || "User";
   document.getElementById("reviewForm").addEventListener("submit", submitReview);
+  document.getElementById("productSelect").addEventListener("change", updatePlaceholderStyle);
+  document.getElementById("ratingSelect").addEventListener("change", updatePlaceholderStyle);
   loadProducts();
 });
 
@@ -47,6 +49,7 @@ async function loadProducts() {
         showMessage("The selected product is unavailable. Please choose another product.", "error");
       }
     }
+    updatePlaceholderStyle();
   } catch (err) {
     showMessage("Failed to load products. Please try again.", "error");
   }
@@ -90,6 +93,7 @@ async function submitReview(e) {
     if (res.ok && data.success) {
       showMessage("Review created successfully.", "success");
       form.reset();
+      updatePlaceholderStyle();
       localStorage.removeItem("selectedProductId");
       localStorage.removeItem("selectedProductName");
     } else if (res.status >= 500) {
@@ -103,6 +107,13 @@ async function submitReview(e) {
     submitBtn.disabled = false;
     submitBtn.textContent = "Submit Review";
   }
+}
+
+function updatePlaceholderStyle() {
+  ["productSelect", "ratingSelect"].forEach((id) => {
+    const select = document.getElementById(id);
+    select.classList.toggle("placeholder-selected", !select.value);
+  });
 }
 
 function showMessage(message, type) {
