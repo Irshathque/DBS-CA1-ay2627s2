@@ -1,5 +1,6 @@
-document.addEventListener("DOMContentLoaded", () => {
+document.addEventListener("DOMContentLoaded", async () => {
   if (!requireAuth()) return;
+  if (!await loadComponents()) return;
 
   displayUsername();
   document.getElementById("reviewForm").addEventListener("submit", submitReview);

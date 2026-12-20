@@ -11,16 +11,7 @@
 <body>
 
   <!-- Navbar -->
-  <nav class="navbar">
-    <div class="nav-brand">
-      <span class="nav-icon">💧</span>
-      <span>HydroMax Shop</span>
-    </div>
-    <div class="nav-links">
-      <span class="nav-welcome">Admin: <strong id="navUsername">Admin</strong></span>
-      <button class="btn-logout" onclick="logout()">Logout</button>
-    </div>
-  </nav>
+  <div data-component="admin-navbar"></div>
 
   <!-- Page Layout -->
   <div class="dashboard-layout">
@@ -234,12 +225,11 @@
     </main>
   </div>
 
-  <footer class="footer">
-    <p>© 2025 HydroMax Shop · ST0525 Database Systems CA1 · Admin Panel</p>
-  </footer>
+  <div data-component="footer" data-admin-footer="true"></div>
 
   <script src="/shared/js/auth.js"></script>
   <script src="/shared/js/messages.js"></script>
+  <script src="/shared/js/components.js"></script>
   <script src="/admin/dashboard/salesOrderSummary/script.js"></script>
 </body>
 </html>

@@ -1,9 +1,10 @@
 let allProducts = [];
 
-document.addEventListener("DOMContentLoaded", () => {
-  displayUsername();
-
+document.addEventListener("DOMContentLoaded", async () => {
   if (!requireAuth()) return;
+  if (!await loadComponents()) return;
+
+  displayUsername();
   loadProducts();
 });
 

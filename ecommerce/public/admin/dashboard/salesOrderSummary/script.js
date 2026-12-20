@@ -1,9 +1,10 @@
 // Basic instructions are provided to guide students.
 // Students are required to implement any additional code deem necessary
 // for their app to work.
-document.addEventListener("DOMContentLoaded", () => {
+document.addEventListener("DOMContentLoaded", async () => {
   // Redirect non-admins away
   if (!requireAuth(1)) return;
+  if (!await loadComponents()) return;
 
   displayUsername("Admin");
 
