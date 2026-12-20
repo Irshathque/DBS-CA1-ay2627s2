@@ -1,11 +1,7 @@
 document.addEventListener("DOMContentLoaded", () => {
-  const token = localStorage.getItem("token");
-  if (!token) {
-    window.location.href = "/auth/login";
-    return;
-  }
+  if (!requireAuth()) return;
 
-  document.getElementById("navUsername").textContent = localStorage.getItem("username") || "User";
+  displayUsername();
   document.getElementById("reviewForm").addEventListener("submit", submitReview);
   document.getElementById("productSelect").addEventListener("change", updatePlaceholderStyle);
   document.getElementById("ratingSelect").addEventListener("change", updatePlaceholderStyle);
@@ -13,18 +9,14 @@ document.addEventListener("DOMContentLoaded", () => {
 });
 
 async function loadProducts() {
-  const token = localStorage.getItem("token");
   const productSelect = document.getElementById("productSelect");
 
   try {
     const res = await fetch("/api/product/retrieve/all", {
-      headers: { Authorization: `Bearer ${token}` },
+      headers: getAuthHeaders(),
     });
 
-    if (res.status === 401 || res.status === 403) {
-      logout();
-      return;
-    }
+    if (handleAuthError(res)) return;
 
     const data = await res.json();
     if (!res.ok || !data.success || !Array.isArray(data.products)) {
@@ -58,8 +50,7 @@ async function loadProducts() {
 async function submitReview(e) {
   e.preventDefault();
 
-  const token = localStorage.getItem("token");
-  if (!token) {
+  if (!getAuthToken()) {
     logout();
     return;
   }
@@ -78,16 +69,13 @@ async function submitReview(e) {
     const res = await fetch("/api/review/create", {
       method: "POST",
       headers: {
-        Authorization: `Bearer ${token}`,
+        ...getAuthHeaders(),
         "Content-Type": "application/json",
       },
       body: JSON.stringify({ productId, rating, reviewText }),
     });
 
-    if (res.status === 401 || res.status === 403) {
-      logout();
-      return;
-    }
+    if (handleAuthError(res)) return;
 
     const data = await res.json();
     if (res.ok && data.success) {
@@ -114,15 +102,4 @@ function updatePlaceholderStyle() {
     const select = document.getElementById(id);
     select.classList.toggle("placeholder-selected", !select.value);
   });
-}
-
-function showMessage(message, type) {
-  const el = document.getElementById("message");
-  el.textContent = message;
-  el.className = `message ${type}`;
-}
-
-function logout() {
-  localStorage.clear();
-  window.location.href = "/auth/login";
 }

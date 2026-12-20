@@ -2,17 +2,10 @@
 // Students are required to implement any additional code deem necessary
 // for their app to work.
 document.addEventListener("DOMContentLoaded", () => {
-  const token = localStorage.getItem("token");
-  const role = localStorage.getItem("role");
-
   // Redirect non-admins away
-  if (!token || parseInt(role) !== 1) {
-    window.location.href = "/auth/login";
-    return;
-  }
+  if (!requireAuth(1)) return;
 
-  const username = localStorage.getItem("username") || "Admin";
-  document.getElementById("navUsername").textContent = username;
+  displayUsername("Admin");
 
   // Set default date range: last 6 months to today
   const today = new Date();
@@ -96,7 +89,7 @@ function resetFilters() {
   document.getElementById("statusFilter").value = "";
 
   clearTable();
-  document.getElementById("message").className = "message hidden";
+  hideMessage();
 }
 
 // =============================================================
@@ -108,14 +101,4 @@ function resetFilters() {
 // =============================================================
 function exportCSV() {
 // Optional: Students to implement this function 
-}
-
-function showMessage(el, msg, type) {
-  el.textContent = msg;
-  el.className = `message ${type}`;
-}
-
-function logout() {
-  localStorage.clear();
-  window.location.href = "/auth/login";
 }
