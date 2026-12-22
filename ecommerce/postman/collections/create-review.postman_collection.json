@@ -1,7 +1,7 @@
 {
   "info": {
     "_postman_id": "99c1ebed-2eba-4d10-972b-0203ef1b2c80",
-    "name": "HydroMax CA1 - Create Review Final Regression Tests",
+    "name": "Create Review",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
     "description": "Postman tests for the HydroMax Create Review API.\n\nCovers successful review creation, purchase eligibility, duplicate reviews, input validation and JWT authentication.\n\nRun the application and update the database functions before testing. Configure the required test account credentials.\n\nSuccessful tests create a review in the database. Use the provided cleanup script before rerunning the collection."
   },
