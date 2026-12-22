@@ -12,6 +12,10 @@ const credentialNames = {
   password: "API_PASSWORD",
   mikeUsername: "API_MIKE_USERNAME",
   mikePassword: "API_MIKE_PASSWORD",
+  janetUsername: "API_JANET_USERNAME",
+  janetPassword: "API_JANET_PASSWORD",
+  sarahUsername: "API_SARAH_USERNAME",
+  sarahPassword: "API_SARAH_PASSWORD",
 };
 
 function getCollectionFiles() {

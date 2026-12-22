@@ -1,7 +1,7 @@
 {
   "info": {
     "_postman_id": "36529972-7ff2-44a0-88f9-61e928e67de5",
-    "name": "HydroMax CA1 - Retrieve Reviews",
+    "name": "Retrieve Reviews",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
     "description": "Tests authenticated review retrieval, ownership, fields, timestamps, ordering and JWT failures. Creates distinct John and Mike test reviews; use the guarded manual cleanup scripts before rerunning."
   },

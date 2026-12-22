@@ -1,7 +1,7 @@
 {
   "info": {
     "_postman_id": "12d57a29-2f6a-4aa9-966b-5f6d24621f20",
-    "name": "HydroMax CA1 - Update Review",
+    "name": "Update Review",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
     "description": "Uses Mike's completed purchase of product 3. Creates a marked review, checks update and validation, then requires guarded manual cleanup."
   },

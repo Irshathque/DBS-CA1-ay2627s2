@@ -1,0 +1,1360 @@
+{
+  "info": {
+    "_postman_id": "c8b30e80-9b4a-48a0-a9f5-16bbd225cd05",
+    "name": "Delete Review",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "Creates marked Janet/product 2 and Sarah/product 4 reviews from completed purchases, tests ownership and deletion, and leaves only marked reviews for guarded manual cleanup."
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:3000",
+      "type": "string"
+    },
+    {
+      "key": "janetUsername",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "janetPassword",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "sarahUsername",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "sarahPassword",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "janetToken",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "sarahToken",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "invalidToken",
+      "value": "invalid.jwt.token",
+      "type": "string"
+    },
+    {
+      "key": "loginBody",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "janetReviewId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "sarahReviewId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "replacementReviewId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "janetBefore",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "sarahBefore",
+      "value": "",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "01 Login - Janetaylor",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json",
+            "type": "text"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/auth/login",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "auth",
+            "login"
+          ]
+        },
+        "auth": {
+          "type": "noauth"
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{{loginBody}}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.collectionVariables.unset(\"janetToken\");",
+              "pm.variables.set(\"loginBody\",JSON.stringify({username:pm.variables.get(\"janetUsername\"),password:pm.variables.get(\"janetPassword\")||\"\"}));"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "let b = {}; try { b = pm.response.json(); } catch (e) {}",
+              "pm.test(\"Authenticated as member 3\", () => { pm.expect(b.success).to.eql(true); pm.expect(b.member.id).to.eql(3); pm.expect(b.token).to.be.a(\"string\").and.not.empty; });",
+              "if (pm.response.code === 200 && b.member && b.member.id === 3 && typeof b.token === \"string\") pm.collectionVariables.set(\"janetToken\", b.token);",
+              "else pm.execution.setNextRequest(null);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "02 Login - Sarahlee",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json",
+            "type": "text"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/auth/login",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "auth",
+            "login"
+          ]
+        },
+        "auth": {
+          "type": "noauth"
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{{loginBody}}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.collectionVariables.unset(\"sarahToken\");",
+              "pm.variables.set(\"loginBody\",JSON.stringify({username:pm.variables.get(\"sarahUsername\"),password:pm.variables.get(\"sarahPassword\")||\"\"}));"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "let b = {}; try { b = pm.response.json(); } catch (e) {}",
+              "pm.test(\"Authenticated as member 5\", () => { pm.expect(b.success).to.eql(true); pm.expect(b.member.id).to.eql(5); pm.expect(b.token).to.be.a(\"string\").and.not.empty; });",
+              "if (pm.response.code === 200 && b.member && b.member.id === 5 && typeof b.token === \"string\") pm.collectionVariables.set(\"sarahToken\", b.token);",
+              "else pm.execution.setNextRequest(null);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "03 Check Janet product 2 fixture is free",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/review/retrieve/all",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "review",
+            "retrieve",
+            "all"
+          ]
+        },
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{janetToken}}",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "let b = {}; try { b = pm.response.json(); } catch (e) {}",
+              "pm.test(\"Fixture product 2 is free\", () => { pm.expect(b.success).to.eql(true); pm.expect(b.reviews).to.be.an(\"array\"); pm.expect(b.reviews.some(r => r.productId === 2)).to.eql(false); });",
+              "if (pm.response.code !== 200 || !Array.isArray(b.reviews) || b.reviews.some(r => r.productId === 2)) pm.execution.setNextRequest(null);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "04 Check Sarah product 4 fixture is free",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/review/retrieve/all",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "review",
+            "retrieve",
+            "all"
+          ]
+        },
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{sarahToken}}",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "let b = {}; try { b = pm.response.json(); } catch (e) {}",
+              "pm.test(\"Fixture product 4 is free\", () => { pm.expect(b.success).to.eql(true); pm.expect(b.reviews).to.be.an(\"array\"); pm.expect(b.reviews.some(r => r.productId === 4)).to.eql(false); });",
+              "if (pm.response.code !== 200 || !Array.isArray(b.reviews) || b.reviews.some(r => r.productId === 4)) pm.execution.setNextRequest(null);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "05 Create Janet's deletion fixture",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json",
+            "type": "text"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/review/create",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "review",
+            "create"
+          ]
+        },
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{janetToken}}",
+              "type": "string"
+            }
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\"productId\":2,\"rating\":4,\"reviewText\":\"Postman CA1 delete-review Janet original v1\"}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));",
+              "let b = {}; try { b = pm.response.json(); } catch (e) {}",
+              "pm.test(\"Created marked review with numeric ID\", () => { pm.expect(b.success).to.eql(true); pm.expect(Number.isInteger(b.reviewId) && b.reviewId > 0).to.eql(true); });",
+              "if (pm.response.code === 201 && b.success === true && Number.isInteger(b.reviewId)) pm.collectionVariables.set(\"janetReviewId\",String(b.reviewId));",
+              "else pm.execution.setNextRequest(null);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "06 Create Sarah's unrelated fixture",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json",
+            "type": "text"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/review/create",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "review",
+            "create"
+          ]
+        },
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{sarahToken}}",
+              "type": "string"
+            }
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\"productId\":4,\"rating\":4,\"reviewText\":\"Postman CA1 delete-review Sarah fixture v1\"}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));",
+              "let b = {}; try { b = pm.response.json(); } catch (e) {}",
+              "pm.test(\"Created marked review with numeric ID\", () => { pm.expect(b.success).to.eql(true); pm.expect(Number.isInteger(b.reviewId) && b.reviewId > 0).to.eql(true); });",
+              "if (pm.response.code === 201 && b.success === true && Number.isInteger(b.reviewId)) pm.collectionVariables.set(\"sarahReviewId\",String(b.reviewId));",
+              "else pm.execution.setNextRequest(null);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "07 Capture Janet's review snapshot",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/review/retrieve/all",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "review",
+            "retrieve",
+            "all"
+          ]
+        },
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{janetToken}}",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "let b = {}; try { b = pm.response.json(); } catch (e) {}",
+              "pm.test(\"Marked review belongs to member 3\", () => {",
+              " pm.expect(b.success).to.eql(true); pm.expect(b.reviews).to.be.an(\"array\");",
+              " const row=b.reviews.find(r=>r.reviewId===Number(pm.collectionVariables.get(\"janetReviewId\")));",
+              " pm.expect(row).to.exist; pm.expect(row.memberId).to.eql(3);",
+              " pm.expect(row.productId).to.eql(2); pm.expect(row.reviewText).to.eql(\"Postman CA1 delete-review Janet original v1\");",
+              " pm.collectionVariables.set(\"janetBefore\",JSON.stringify(b.reviews));",
+              "});",
+              "if (pm.response.code !== 200 || !Array.isArray(b.reviews) || !b.reviews.some(r=>r.reviewId===Number(pm.collectionVariables.get(\"janetReviewId\")))) pm.execution.setNextRequest(null);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "08 Capture Sarah's review snapshot",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/review/retrieve/all",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "review",
+            "retrieve",
+            "all"
+          ]
+        },
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{sarahToken}}",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "let b = {}; try { b = pm.response.json(); } catch (e) {}",
+              "pm.test(\"Marked review belongs to member 5\", () => {",
+              " pm.expect(b.success).to.eql(true); pm.expect(b.reviews).to.be.an(\"array\");",
+              " const row=b.reviews.find(r=>r.reviewId===Number(pm.collectionVariables.get(\"sarahReviewId\")));",
+              " pm.expect(row).to.exist; pm.expect(row.memberId).to.eql(5);",
+              " pm.expect(row.productId).to.eql(4); pm.expect(row.reviewText).to.eql(\"Postman CA1 delete-review Sarah fixture v1\");",
+              " pm.collectionVariables.set(\"sarahBefore\",JSON.stringify(b.reviews));",
+              "});",
+              "if (pm.response.code !== 200 || !Array.isArray(b.reviews) || !b.reviews.some(r=>r.reviewId===Number(pm.collectionVariables.get(\"sarahReviewId\")))) pm.execution.setNextRequest(null);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "09 Janet cannot delete Sarah's review",
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/review/delete/{{sarahReviewId}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "review",
+            "delete",
+            "{{sarahReviewId}}"
+          ]
+        },
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{janetToken}}",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 400\", () => pm.response.to.have.status(400));",
+              "let b = {}; try { b = pm.response.json(); } catch (e) {}",
+              "pm.test(\"Exact failure response\", () => { pm.expect(b.success).to.eql(false); pm.expect(b.message).to.eql(\"You can only delete your own reviews.\"); pm.expect(b).not.to.have.property(\"reviewId\"); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "10 Body memberId cannot impersonate Sarah",
+      "request": {
+        "method": "DELETE",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json",
+            "type": "text"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/review/delete/{{sarahReviewId}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "review",
+            "delete",
+            "{{sarahReviewId}}"
+          ]
+        },
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{janetToken}}",
+              "type": "string"
+            }
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\"memberId\":5}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 400\", () => pm.response.to.have.status(400));",
+              "let b = {}; try { b = pm.response.json(); } catch (e) {}",
+              "pm.test(\"Exact failure response\", () => { pm.expect(b.success).to.eql(false); pm.expect(b.message).to.eql(\"You can only delete your own reviews.\"); pm.expect(b).not.to.have.property(\"reviewId\"); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "11 Query memberId cannot impersonate Sarah",
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/review/delete/{{sarahReviewId}}?memberId=5",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "review",
+            "delete",
+            "{{sarahReviewId}}"
+          ],
+          "query": [
+            {
+              "key": "memberId",
+              "value": "5"
+            }
+          ]
+        },
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{janetToken}}",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 400\", () => pm.response.to.have.status(400));",
+              "let b = {}; try { b = pm.response.json(); } catch (e) {}",
+              "pm.test(\"Exact failure response\", () => { pm.expect(b.success).to.eql(false); pm.expect(b.message).to.eql(\"You can only delete your own reviews.\"); pm.expect(b).not.to.have.property(\"reviewId\"); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "12 Nonexistent review ID",
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/review/delete/2147483647",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "review",
+            "delete",
+            "2147483647"
+          ]
+        },
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{janetToken}}",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 400\", () => pm.response.to.have.status(400));",
+              "let b = {}; try { b = pm.response.json(); } catch (e) {}",
+              "pm.test(\"Exact failure response\", () => { pm.expect(b.success).to.eql(false); pm.expect(b.message).to.eql(\"The selected review does not exist.\"); pm.expect(b).not.to.have.property(\"reviewId\"); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "13 Malformed review ID",
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/review/delete/not-an-id",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "review",
+            "delete",
+            "not-an-id"
+          ]
+        },
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{janetToken}}",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 400\", () => pm.response.to.have.status(400));",
+              "let b = {}; try { b = pm.response.json(); } catch (e) {}",
+              "pm.test(\"Exact failure response\", () => { pm.expect(b.success).to.eql(false); pm.expect(b.message).to.eql(\"Invalid review ID.\"); pm.expect(b).not.to.have.property(\"reviewId\"); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "14 Fractional review ID",
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/review/delete/1.5",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "review",
+            "delete",
+            "1.5"
+          ]
+        },
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{janetToken}}",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 400\", () => pm.response.to.have.status(400));",
+              "let b = {}; try { b = pm.response.json(); } catch (e) {}",
+              "pm.test(\"Exact failure response\", () => { pm.expect(b.success).to.eql(false); pm.expect(b.message).to.eql(\"Invalid review ID.\"); pm.expect(b).not.to.have.property(\"reviewId\"); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "15 Out-of-range review ID",
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/review/delete/2147483648",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "review",
+            "delete",
+            "2147483648"
+          ]
+        },
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{janetToken}}",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 400\", () => pm.response.to.have.status(400));",
+              "let b = {}; try { b = pm.response.json(); } catch (e) {}",
+              "pm.test(\"Exact failure response\", () => { pm.expect(b.success).to.eql(false); pm.expect(b.message).to.eql(\"Invalid review ID.\"); pm.expect(b).not.to.have.property(\"reviewId\"); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "16 Missing JWT",
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/review/delete/{{janetReviewId}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "review",
+            "delete",
+            "{{janetReviewId}}"
+          ]
+        },
+        "auth": {
+          "type": "noauth"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 401\", () => pm.response.to.have.status(401));",
+              "let b = {}; try { b = pm.response.json(); } catch (e) {}",
+              "pm.test(\"Exact failure response\", () => { pm.expect(b.success).to.eql(false); pm.expect(b.message).to.eql(\"Access denied. No token provided.\"); pm.expect(b).not.to.have.property(\"reviewId\"); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "17 Invalid JWT",
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/review/delete/{{janetReviewId}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "review",
+            "delete",
+            "{{janetReviewId}}"
+          ]
+        },
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{invalidToken}}",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 403\", () => pm.response.to.have.status(403));",
+              "let b = {}; try { b = pm.response.json(); } catch (e) {}",
+              "pm.test(\"Exact failure response\", () => { pm.expect(b.success).to.eql(false); pm.expect(b.message).to.eql(\"Invalid or expired token.\"); pm.expect(b).not.to.have.property(\"reviewId\"); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "18 Janet reviews unchanged after rejected deletes",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/review/retrieve/all",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "review",
+            "retrieve",
+            "all"
+          ]
+        },
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{janetToken}}",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "let b = {}; try { b = pm.response.json(); } catch (e) {}",
+              "pm.test(\"Rejected deletions left all review details and timestamps unchanged\", () => {",
+              " pm.expect(b.success).to.eql(true);",
+              " pm.expect(b.reviews).to.deep.equal(JSON.parse(pm.collectionVariables.get(\"janetBefore\")));",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "19 Sarah reviews unchanged after rejected deletes",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/review/retrieve/all",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "review",
+            "retrieve",
+            "all"
+          ]
+        },
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{sarahToken}}",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "let b = {}; try { b = pm.response.json(); } catch (e) {}",
+              "pm.test(\"Rejected deletions left all review details and timestamps unchanged\", () => {",
+              " pm.expect(b.success).to.eql(true);",
+              " pm.expect(b.reviews).to.deep.equal(JSON.parse(pm.collectionVariables.get(\"sarahBefore\")));",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "20 Delete Janet's own review",
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/review/delete/{{janetReviewId}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "review",
+            "delete",
+            "{{janetReviewId}}"
+          ]
+        },
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{janetToken}}",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "let b = {}; try { b = pm.response.json(); } catch (e) {}",
+              "pm.test(\"Deleted review ID returned\", () => { pm.expect(b.success).to.eql(true); pm.expect(b.reviewId).to.eql(Number(pm.collectionVariables.get(\"janetReviewId\"))); });",
+              "if (pm.response.code !== 200 || b.reviewId !== Number(pm.collectionVariables.get(\"janetReviewId\"))) pm.execution.setNextRequest(null);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "21 Confirm deleted review is gone and Janet's others remain",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/review/retrieve/all",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "review",
+            "retrieve",
+            "all"
+          ]
+        },
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{janetToken}}",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "let b = {}; try { b = pm.response.json(); } catch (e) {}",
+              "pm.test(\"Only deleted review disappeared\", () => {",
+              " const expected=JSON.parse(pm.collectionVariables.get(\"janetBefore\")).filter(r=>r.reviewId!==Number(pm.collectionVariables.get(\"janetReviewId\")));",
+              " pm.expect(b.success).to.eql(true); pm.expect(b.reviews).to.deep.equal(expected);",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "22 Sarah's unrelated reviews remain unchanged",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/review/retrieve/all",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "review",
+            "retrieve",
+            "all"
+          ]
+        },
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{sarahToken}}",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "let b = {}; try { b = pm.response.json(); } catch (e) {}",
+              "pm.test(\"Rejected deletions left all review details and timestamps unchanged\", () => {",
+              " pm.expect(b.success).to.eql(true);",
+              " pm.expect(b.reviews).to.deep.equal(JSON.parse(pm.collectionVariables.get(\"sarahBefore\")));",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "23 Already deleted review is rejected",
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/review/delete/{{janetReviewId}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "review",
+            "delete",
+            "{{janetReviewId}}"
+          ]
+        },
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{janetToken}}",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 400\", () => pm.response.to.have.status(400));",
+              "let b = {}; try { b = pm.response.json(); } catch (e) {}",
+              "pm.test(\"Exact failure response\", () => { pm.expect(b.success).to.eql(false); pm.expect(b.message).to.eql(\"The selected review does not exist.\"); pm.expect(b).not.to.have.property(\"reviewId\"); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "24 Repeated deletion changed nothing",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/review/retrieve/all",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "review",
+            "retrieve",
+            "all"
+          ]
+        },
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{janetToken}}",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "let b = {}; try { b = pm.response.json(); } catch (e) {}",
+              "pm.test(\"Remaining Janet reviews unchanged\", () => {",
+              " const expected=JSON.parse(pm.collectionVariables.get(\"janetBefore\")).filter(r=>r.reviewId!==Number(pm.collectionVariables.get(\"janetReviewId\")));",
+              " pm.expect(b.success).to.eql(true); pm.expect(b.reviews).to.deep.equal(expected);",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "25 Recreate review for same purchased product",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json",
+            "type": "text"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/review/create",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "review",
+            "create"
+          ]
+        },
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{janetToken}}",
+              "type": "string"
+            }
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\"productId\":2,\"rating\":4,\"reviewText\":\"Postman CA1 delete-review Janet replacement v1\"}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));",
+              "let b = {}; try { b = pm.response.json(); } catch (e) {}",
+              "pm.test(\"Created marked review with numeric ID\", () => { pm.expect(b.success).to.eql(true); pm.expect(Number.isInteger(b.reviewId) && b.reviewId > 0).to.eql(true); });",
+              "if (pm.response.code === 201 && b.success === true && Number.isInteger(b.reviewId)) pm.collectionVariables.set(\"replacementReviewId\",String(b.reviewId));",
+              "else pm.execution.setNextRequest(null);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "26 Confirm replacement and unrelated reviews",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/review/retrieve/all",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "review",
+            "retrieve",
+            "all"
+          ]
+        },
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{janetToken}}",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "let b = {}; try { b = pm.response.json(); } catch (e) {}",
+              "pm.test(\"Replacement belongs to Janet; unrelated reviews unchanged\", () => {",
+              " const original=JSON.parse(pm.collectionVariables.get(\"janetBefore\"));",
+              " const oldId=Number(pm.collectionVariables.get(\"janetReviewId\"));",
+              " const replacementId=Number(pm.collectionVariables.get(\"replacementReviewId\"));",
+              " pm.expect(replacementId).not.to.eql(oldId);",
+              " const row=b.reviews.find(r=>r.reviewId===replacementId);",
+              " pm.expect(row).to.exist; pm.expect(row.memberId).to.eql(3); pm.expect(row.productId).to.eql(2);",
+              " pm.expect(row.reviewText).to.eql(\"Postman CA1 delete-review Janet replacement v1\");",
+              " pm.expect(b.reviews.filter(r=>r.reviewId!==replacementId)).to.deep.equal(original.filter(r=>r.reviewId!==oldId));",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "27 Sarah's reviews still unchanged",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/review/retrieve/all",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "review",
+            "retrieve",
+            "all"
+          ]
+        },
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{sarahToken}}",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "let b = {}; try { b = pm.response.json(); } catch (e) {}",
+              "pm.test(\"Rejected deletions left all review details and timestamps unchanged\", () => {",
+              " pm.expect(b.success).to.eql(true);",
+              " pm.expect(b.reviews).to.deep.equal(JSON.parse(pm.collectionVariables.get(\"sarahBefore\")));",
+              "});"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}
