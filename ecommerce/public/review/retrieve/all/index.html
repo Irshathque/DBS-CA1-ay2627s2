@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>My Reviews - HydroMax Shop</title>
+  <link rel="stylesheet" href="/shared/css/base.css"/>
+  <link rel="stylesheet" href="/shared/css/customer.css"/>
+  <link rel="stylesheet" href="/review/retrieve/all/style.css"/>
+</head>
+<body>
+
+  <!-- Navbar -->
+  <div data-component="customer-navbar"></div>
+
+  <!-- Page Header -->
+  <div class="page-header">
+    <div class="page-header-inner">
+      <h1>My Reviews</h1>
+      <p>See the reviews you have written for HydroMax products</p>
+    </div>
+  </div>
+
+  <!-- Main Content -->
+  <main class="main-content">
+    <div class="review-actions">
+      <a href="/review/create" id="writeReviewBtn" class="btn-primary">Write a Review</a>
+    </div>
+
+    <div id="message" class="message hidden" role="status" aria-live="polite"></div>
+    <p id="loadingState" class="review-state" role="status">Loading your reviews...</p>
+    <div id="emptyState" class="review-state hidden">
+      <p>You have not written any reviews yet.</p>
+    </div>
+
+    <!-- The page script will render review details and Update/Delete links here. -->
+    <section id="reviewList" class="review-list" aria-label="Your reviews"></section>
+  </main>
+
+  <div data-component="footer"></div>
+
+  <script src="/shared/js/auth.js"></script>
+  <script src="/shared/js/messages.js"></script>
+  <script src="/shared/js/components.js"></script>
+  <script src="/review/retrieve/all/script.js"></script>
+</body>
+</html>
