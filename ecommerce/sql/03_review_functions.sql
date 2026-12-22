@@ -78,3 +78,34 @@ EXCEPTION
         RAISE;
 END;
 $$ LANGUAGE PLPGSQL;
+
+-- Returns the member's reviews with the product names, newest update first.
+-- Review ID will break ties when reviews have the same updated_at value.
+CREATE OR REPLACE FUNCTION public.get_reviews (
+    p_member_id INTEGER
+) RETURNS TABLE (
+    review_id INTEGER,
+    member_id INTEGER,
+    product_id INTEGER,
+    product_name CHARACTER VARYING(255),
+    rating SMALLINT,
+    review_text TEXT,
+    created_at TIMESTAMP WITHOUT TIME ZONE,
+    updated_at TIMESTAMP WITHOUT TIME ZONE
+) AS $$
+BEGIN
+    IF p_member_id IS NULL OR NOT EXISTS (
+        SELECT 1 FROM public.member AS m WHERE m.id = p_member_id
+    ) THEN
+        RAISE EXCEPTION 'Your account could not be found. Please log in again.';
+    END IF;
+
+    RETURN QUERY
+    SELECT r.id, r.member_id, r.product_id, p.name, r.rating,
+        r.review_text, r.created_at, r.updated_at
+    FROM public.review AS r
+    JOIN public.product AS p ON p.id = r.product_id
+    WHERE r.member_id = p_member_id
+    ORDER BY r.updated_at DESC, r.id DESC;
+END;
+$$ LANGUAGE PLPGSQL;
