@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Update Review - HydroMax Shop</title>
+  <link rel="stylesheet" href="/shared/css/base.css"/>
+  <link rel="stylesheet" href="/shared/css/customer.css"/>
+  <link rel="stylesheet" href="/review/update/style.css"/>
+</head>
+<body>
+
+  <!-- Navbar -->
+  <div data-component="customer-navbar"></div>
+
+  <!-- Page Header -->
+  <div class="page-header">
+    <div class="page-header-inner">
+      <h1>Update Review</h1>
+      <p>Edit your review of a HydroMax product</p>
+    </div>
+  </div>
+
+  <!-- Main Content -->
+  <main class="main-content">
+    <div id="message" class="message hidden" role="status" aria-live="polite"></div>
+    <p id="loadingState" class="review-state" role="status">Loading your review...</p>
+
+    <form id="reviewForm" class="review-form hidden">
+      <div class="form-group">
+        <label for="productName">Product</label>
+        <input type="text" id="productName" readonly/>
+      </div>
+
+      <div class="form-group">
+        <label for="ratingSelect">Rating</label>
+        <select id="ratingSelect" name="rating" class="placeholder-selected">
+          <option value="" disabled selected>Select a rating</option>
+          <option value="1">1 star</option>
+          <option value="2">2 stars</option>
+          <option value="3">3 stars</option>
+          <option value="4">4 stars</option>
+          <option value="5">5 stars</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label for="reviewText">Your review</label>
+        <textarea id="reviewText" name="reviewText" rows="6"
+          placeholder="Tell us what you think about this product"></textarea>
+      </div>
+
+      <div class="form-actions">
+        <button type="submit" id="updateReviewBtn" class="btn-primary">Update Review</button>
+        <a href="/review/retrieve/all" id="cancelReviewBtn">Cancel</a>
+      </div>
+    </form>
+  </main>
+
+  <div data-component="footer"></div>
+
+  <script src="/shared/js/auth.js"></script>
+  <script src="/shared/js/messages.js"></script>
+  <script src="/shared/js/components.js"></script>
+  <script src="/review/update/script.js"></script>
+</body>
+</html>

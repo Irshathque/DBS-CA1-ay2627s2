@@ -109,3 +109,67 @@ BEGIN
     ORDER BY r.updated_at DESC, r.id DESC;
 END;
 $$ LANGUAGE PLPGSQL;
+
+-- Updates only the review owner's rating and text; comments remain attached.
+CREATE OR REPLACE FUNCTION public.update_review (
+    p_member_id INTEGER,
+    p_review_id INTEGER,
+    p_rating NUMERIC,
+    p_review_text TEXT
+) RETURNS INTEGER AS $$
+DECLARE
+    v_owner_id INTEGER;
+    v_review_id INTEGER;
+BEGIN
+    IF p_member_id IS NULL OR NOT EXISTS (
+        SELECT 1 FROM public.member AS m WHERE m.id = p_member_id
+    ) THEN
+        RAISE EXCEPTION 'Your account could not be found. Please log in again.';
+    END IF;
+
+    IF p_review_id IS NULL THEN
+        RAISE EXCEPTION 'Please select a review to update.';
+    END IF;
+
+    -- Lock the row so ownership and existence cannot change before the update.
+    SELECT r.member_id INTO v_owner_id
+    FROM public.review AS r
+    WHERE r.id = p_review_id
+    FOR UPDATE;
+
+    IF NOT FOUND THEN
+        RAISE EXCEPTION 'The selected review does not exist.';
+    END IF;
+
+    IF v_owner_id <> p_member_id THEN
+        RAISE EXCEPTION 'You can only update your own reviews.';
+    END IF;
+
+    IF p_rating IS NULL THEN
+        RAISE EXCEPTION 'Please select a rating.';
+    END IF;
+
+    IF p_rating < 1 OR p_rating > 5
+        OR p_rating <> trunc(p_rating) THEN
+        RAISE EXCEPTION 'Please select a rating between 1 and 5 stars.';
+    END IF;
+
+    IF p_review_text IS NULL OR p_review_text !~ '[^[:space:]]' THEN
+        RAISE EXCEPTION 'Please enter your review.';
+    END IF;
+
+    -- Use the time of the actual write, including after waiting for a row lock.
+    UPDATE public.review AS r
+    SET rating = p_rating::SMALLINT,
+        review_text = p_review_text,
+        updated_at = clock_timestamp()
+    WHERE r.id = p_review_id AND r.member_id = p_member_id
+    RETURNING r.id INTO v_review_id;
+
+    IF NOT FOUND THEN
+        RAISE EXCEPTION 'The selected review does not exist.';
+    END IF;
+
+    RETURN v_review_id;
+END;
+$$ LANGUAGE PLPGSQL;

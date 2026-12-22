@@ -46,3 +46,27 @@ module.exports.getReviews = function (req, res) {
       return res.status(500).json({ success: false, message: "Server error." });
     });
 };
+
+module.exports.updateReview = function (req, res) {
+  const memberId = req.user.id;
+  const reviewId = req.params.reviewId;
+  const { rating, reviewText } = req.body || {};
+
+  return reviewModel
+    .updateReview(memberId, reviewId, rating, reviewText)
+    .then(function (updatedReviewId) {
+      return res.status(200).json({ success: true, reviewId: updatedReviewId });
+    })
+    .catch(function (err) {
+      if (err.code === "P0001") {
+        return res.status(400).json({ success: false, message: err.message });
+      }
+
+      if (err.code === "22P02" || err.code === "22003") {
+        return res.status(400).json({ success: false, message: "Invalid review ID or rating." });
+      }
+
+      console.error(err);
+      return res.status(500).json({ success: false, message: "Server error." });
+    });
+};
