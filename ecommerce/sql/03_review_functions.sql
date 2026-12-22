@@ -173,3 +173,49 @@ BEGIN
     RETURN v_review_id;
 END;
 $$ LANGUAGE PLPGSQL;
+
+-- Permanently deletes a review owned by the member; its comments cascade.
+CREATE OR REPLACE FUNCTION public.delete_review (
+    p_member_id INTEGER,
+    p_review_id INTEGER
+) RETURNS INTEGER AS $$
+DECLARE
+    v_owner_id INTEGER;
+    v_review_id INTEGER;
+BEGIN
+    IF p_member_id IS NULL OR NOT EXISTS (
+        SELECT 1 FROM public.member AS m WHERE m.id = p_member_id
+    ) THEN
+        RAISE EXCEPTION 'Your account could not be found. Please log in again.';
+    END IF;
+
+    IF p_review_id IS NULL THEN
+        RAISE EXCEPTION 'Please select a review to delete.';
+    END IF;
+
+    -- Lock the review so ownership and existence cannot change before deletion.
+    SELECT r.member_id INTO v_owner_id
+    FROM public.review AS r
+    WHERE r.id = p_review_id
+    FOR UPDATE;
+
+    IF NOT FOUND THEN
+        RAISE EXCEPTION 'The selected review does not exist.';
+    END IF;
+
+    IF v_owner_id <> p_member_id THEN
+        RAISE EXCEPTION 'You can only delete your own reviews.';
+    END IF;
+
+    -- The comment.review_id foreign key removes comments and nested replies.
+    DELETE FROM public.review AS r
+    WHERE r.id = p_review_id AND r.member_id = p_member_id
+    RETURNING r.id INTO v_review_id;
+
+    IF NOT FOUND THEN
+        RAISE EXCEPTION 'The selected review does not exist.';
+    END IF;
+
+    RETURN v_review_id;
+END;
+$$ LANGUAGE PLPGSQL;
