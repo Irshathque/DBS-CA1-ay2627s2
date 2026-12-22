@@ -1,0 +1,163 @@
+.navbar {
+  height: auto;
+  min-height: 60px;
+  gap: 16px;
+}
+
+.nav-brand { white-space: nowrap; }
+
+.nav-links { flex-wrap: wrap; }
+
+.nav-welcome,
+.nav-link { color: #fff; }
+
+.btn-logout { border: 1px solid rgba(255,255,255,0.5); }
+
+.nav-link:focus-visible,
+.btn-logout:focus-visible {
+  outline: 3px solid #fff;
+  outline-offset: 2px;
+}
+
+.page-header-inner {
+  max-width: 620px;
+  margin: 0 auto;
+}
+
+.main-content {
+  flex: 1;
+  width: 100%;
+  max-width: 668px;
+  margin: 0 auto;
+  padding: 32px 24px;
+}
+
+.review-confirmation,
+.review-state {
+  background: #fff;
+  border-radius: 12px;
+  box-shadow: 0 2px 12px rgba(0,0,0,0.08);
+}
+
+.review-confirmation { padding: 32px; }
+
+.review-state {
+  padding: 36px 24px;
+  color: #555;
+  text-align: center;
+}
+
+/* Read-only details let the member check the review before deleting it. */
+.review-detail { margin-bottom: 20px; }
+
+.review-detail dt {
+  margin-bottom: 8px;
+  color: #333;
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.review-detail dd {
+  color: #333;
+  font-size: 0.95rem;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+#productName {
+  color: #1a1a2e;
+  font-size: 1.1rem;
+  font-weight: 700;
+}
+
+#reviewRating {
+  color: #805500;
+  font-weight: 700;
+}
+
+#reviewText {
+  padding: 14px 16px;
+  background: #f7f9fb;
+  border: 1px solid #e8ecf0;
+  border-radius: 8px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.delete-warning {
+  margin: 24px 0;
+  padding: 14px 16px;
+  background: #fff1f2;
+  border: 1px solid #e1a0a5;
+  border-radius: 8px;
+  color: #721c24;
+  line-height: 1.5;
+}
+
+.form-actions {
+  display: flex;
+  gap: 12px;
+}
+
+.form-actions > * {
+  flex: 1;
+  min-width: 0;
+  padding: 13px;
+  border-radius: 8px;
+  font: inherit;
+  font-size: 1rem;
+  font-weight: 600;
+  text-align: center;
+  text-decoration: none;
+}
+
+.btn-delete {
+  background: #a1242e;
+  border: 1.5px solid #a1242e;
+  color: #fff;
+  cursor: pointer;
+  transition: background 0.2s, opacity 0.2s;
+}
+
+.btn-delete:hover:not(:disabled) { background: #821b24; }
+
+.btn-delete:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+#cancelReviewBtn {
+  background: #fff;
+  border: 1.5px solid #1b6ca8;
+  color: #0f4c75;
+  transition: background 0.2s;
+}
+
+#cancelReviewBtn:hover { background: #eef5fa; }
+
+.form-actions > :focus-visible {
+  outline: 3px solid #0f4c75;
+  outline-offset: 3px;
+}
+
+@media (max-width: 900px) {
+  .main-content { padding: 28px 20px; }
+}
+
+@media (max-width: 650px) {
+  .navbar {
+    padding: 12px 16px;
+    flex-wrap: wrap;
+  }
+
+  .nav-links { gap: 6px; }
+  .nav-link { padding: 6px 8px; }
+  .page-header { padding: 28px 20px; }
+  .page-header h1 { font-size: 1.6rem; }
+  .main-content { padding: 24px 16px; }
+  .review-confirmation { padding: 24px 20px; }
+}
+
+@media (max-width: 400px) {
+  .form-actions { flex-direction: column; }
+}

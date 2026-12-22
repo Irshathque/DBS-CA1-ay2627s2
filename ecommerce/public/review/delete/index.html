@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Delete Review - HydroMax Shop</title>
+  <link rel="stylesheet" href="/shared/css/base.css"/>
+  <link rel="stylesheet" href="/shared/css/customer.css"/>
+  <link rel="stylesheet" href="/review/delete/style.css"/>
+</head>
+<body>
+
+  <!-- Navbar -->
+  <div data-component="customer-navbar"></div>
+
+  <!-- Page Header -->
+  <div class="page-header">
+    <div class="page-header-inner">
+      <h1>Delete Review</h1>
+      <p>Confirm which review you want to remove</p>
+    </div>
+  </div>
+
+  <!-- Main Content -->
+  <main class="main-content">
+    <div id="message" class="message hidden" role="status" aria-live="polite"></div>
+    <p id="loadingState" class="review-state" role="status">Loading your review...</p>
+
+    <!-- The page script will show these details after loading the selected review. -->
+    <section id="reviewDetails" class="review-confirmation hidden" aria-label="Review to delete">
+      <dl class="review-details">
+        <div class="review-detail">
+          <dt>Product</dt>
+          <dd id="productName"></dd>
+        </div>
+        <div class="review-detail">
+          <dt>Rating</dt>
+          <dd id="reviewRating"></dd>
+        </div>
+        <div class="review-detail">
+          <dt>Your review</dt>
+          <dd id="reviewText"></dd>
+        </div>
+      </dl>
+
+      <p id="deleteWarning" class="delete-warning" role="alert">
+        Deleting this review permanently removes the review and all its comments and replies.
+        This cannot be undone.
+      </p>
+
+      <div class="form-actions">
+        <button type="button" id="deleteReviewBtn" class="btn-delete"
+          aria-describedby="deleteWarning">Delete Review</button>
+        <a href="/review/retrieve/all" id="cancelReviewBtn">Cancel</a>
+      </div>
+    </section>
+  </main>
+
+  <div data-component="footer"></div>
+
+  <script src="/shared/js/auth.js"></script>
+  <script src="/shared/js/messages.js"></script>
+  <script src="/shared/js/components.js"></script>
+  <script src="/review/delete/script.js"></script>
+</body>
+</html>
