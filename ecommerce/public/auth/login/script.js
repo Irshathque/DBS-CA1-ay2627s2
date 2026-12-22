@@ -5,11 +5,10 @@ document.getElementById("loginForm").addEventListener("submit", async (e) => {
 
   const username = document.getElementById("username").value.trim();
   const password = document.getElementById("password").value;
-  const msgEl = document.getElementById("message");
   const submitBtn = e.target.querySelector("button[type='submit']");
 
   if (!username || !password) {
-    showMessage(msgEl, "Please enter both username and password.", "error");
+    showMessage("Please enter both username and password.", "error");
     return;
   }
 
@@ -26,7 +25,7 @@ document.getElementById("loginForm").addEventListener("submit", async (e) => {
 
     // Check if response is ok
     if (!res.ok && res.status !== 401) {
-      showMessage(msgEl, `Server error: ${res.status} ${res.statusText}`, "error");
+      showMessage(`Server error: ${res.status} ${res.statusText}`, "error");
       submitBtn.disabled = false;
       submitBtn.textContent = "Login";
       return;
@@ -40,7 +39,7 @@ document.getElementById("loginForm").addEventListener("submit", async (e) => {
       localStorage.setItem("username", data.member.username);
       localStorage.setItem("role", data.member.role);
 
-      showMessage(msgEl, "Login successful! Redirecting...", "success");
+      showMessage("Login successful! Redirecting...", "success");
 
       setTimeout(() => {
         if (parseInt(data.member.role) === 1) {
@@ -51,23 +50,18 @@ document.getElementById("loginForm").addEventListener("submit", async (e) => {
       }, 1000);
 
     } else {
-      showMessage(msgEl, data.message || "Login failed. Please try again.", "error");
+      showMessage(data.message || "Login failed. Please try again.", "error");
       submitBtn.disabled = false;
       submitBtn.textContent = "Login";
     }
 
   } catch (err) {
     console.error("Login error:", err);
-    showMessage(msgEl, "Cannot connect to server. Is the app running?", "error");
+    showMessage("Cannot connect to server. Is the app running?", "error");
     submitBtn.disabled = false;
     submitBtn.textContent = "Login";
   }
 });
-
-function showMessage(el, msg, type) {
-  el.textContent = msg;
-  el.className = `message ${type}`;
-}
 
 function copyText(value, fieldId) {
   document.getElementById(fieldId).value = value;

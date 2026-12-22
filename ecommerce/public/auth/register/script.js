@@ -1,9 +1,3 @@
-function showMessage(msg, type) {
-  const el = document.getElementById("message");
-  el.textContent = msg;
-  el.className = "message " + type;
-}
-
 document.getElementById("registerForm").addEventListener("submit", async function (e) {
   e.preventDefault();
 

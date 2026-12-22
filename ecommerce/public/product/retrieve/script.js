@@ -1,14 +1,10 @@
 let allProducts = [];
 
-document.addEventListener("DOMContentLoaded", () => {
-  const username = localStorage.getItem("username") || "User";
-  document.getElementById("navUsername").textContent = username;
+document.addEventListener("DOMContentLoaded", async () => {
+  if (!requireAuth()) return;
+  if (!await loadComponents()) return;
 
-  const token = localStorage.getItem("token");
-  if (!token) {
-    window.location.href = "/auth/login";
-    return;
-  }
+  displayUsername();
   loadProducts();
 });
 
@@ -35,20 +31,19 @@ function deleteComment(commentId) {
 }
 
 async function loadProducts() {
-  const token = localStorage.getItem("token");
   try {
     const res = await fetch("/api/product/retrieve/all", {
-      headers: { Authorization: `Bearer ${token}` },
+      headers: getAuthHeaders(),
     });
     const data = await res.json();
     if (data.success) {
       allProducts = data.products;
       renderProducts(allProducts);
     } else {
-      showError(data.message);
+      showMessage(data.message, "error");
     }
   } catch (err) {
-    showError("Failed to load products. Please try again.");
+    showMessage("Failed to load products. Please try again.", "error");
   }
 }
 
@@ -117,15 +112,4 @@ function goToReview(productId, productName) {
   localStorage.setItem("selectedProductId", productId);
   localStorage.setItem("selectedProductName", decodeURIComponent(productName));
   window.location.href = "/review/create";
-}
-
-function logout() {
-  localStorage.clear();
-  window.location.href = "/auth/login";
-}
-
-function showError(msg) {
-  const el = document.getElementById("message");
-  el.textContent = msg;
-  el.className = "message error";
 }

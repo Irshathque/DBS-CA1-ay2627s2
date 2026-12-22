@@ -35,4 +35,4 @@ const query = async (text, params) => {
   return result;
 };
 
-module.exports = { query };
+module.exports = { query, pool };

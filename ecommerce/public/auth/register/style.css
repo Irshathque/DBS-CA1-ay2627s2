@@ -1,19 +1,3 @@
-* {
-  box-sizing: border-box;
-  margin: 0;
-  padding: 0;
-}
-
-body {
-  font-family: 'Segoe UI', Arial, sans-serif;
-  background: linear-gradient(135deg, #0f4c75 0%, #1b6ca8 50%, #2c7a7b 100%);
-  min-height: 100vh;
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  padding: 20px;
-}
-
 .container {
   width: 100%;
   max-width: 440px;
@@ -22,60 +6,9 @@ body {
   gap: 20px;
 }
 
-/* Brand */
-.brand {
-  text-align: center;
-  color: #fff;
-}
-
-.brand-icon {
-  font-size: 3rem;
-  margin-bottom: 8px;
-}
-
-.brand h1 {
-  font-size: 2rem;
-  font-weight: 700;
-  letter-spacing: 1px;
-}
-
-.brand-tagline {
-  font-size: 0.9rem;
-  opacity: 0.85;
-  margin-top: 4px;
-}
-
-/* Card */
-.card {
-  background: #fff;
-  border-radius: 12px;
-  padding: 32px;
-  box-shadow: 0 8px 32px rgba(0,0,0,0.2);
-}
-
-.card h2 {
-  font-size: 1.5rem;
-  color: #1a1a2e;
-  margin-bottom: 4px;
-}
-
-.card-subtitle {
-  color: #888;
-  font-size: 0.9rem;
-  margin-bottom: 24px;
-}
-
 /* Form */
 .form-group {
   margin-bottom: 16px;
-}
-
-label {
-  display: block;
-  font-size: 0.85rem;
-  font-weight: 600;
-  color: #444;
-  margin-bottom: 6px;
 }
 
 input,
@@ -104,27 +37,9 @@ select:focus {
 }
 
 /* Button */
-.btn-primary {
-  width: 100%;
-  padding: 13px;
-  background: linear-gradient(135deg, #1b6ca8, #2c7a7b);
-  color: #fff;
-  border: none;
-  border-radius: 8px;
-  font-size: 1rem;
-  font-weight: 600;
-  cursor: pointer;
-  transition: opacity 0.2s, transform 0.1s;
-  margin-top: 4px;
-}
-
 .btn-primary:hover {
   opacity: 0.9;
   transform: translateY(-1px);
-}
-
-.btn-primary:active {
-  transform: translateY(0);
 }
 
 .btn-primary:disabled {
@@ -149,29 +64,4 @@ select:focus {
 
 .login-link a:hover {
   text-decoration: underline;
-}
-
-/* Message */
-.message {
-  padding: 11px 14px;
-  border-radius: 8px;
-  margin-bottom: 16px;
-  font-size: 0.9rem;
-  font-weight: 500;
-}
-
-.message.success {
-  background: #d4edda;
-  color: #155724;
-  border: 1px solid #c3e6cb;
-}
-
-.message.error {
-  background: #f8d7da;
-  color: #721c24;
-  border: 1px solid #f5c6cb;
-}
-
-.hidden {
-  display: none;
 }

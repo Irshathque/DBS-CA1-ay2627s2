@@ -1,0 +1,1586 @@
+{
+  "info": {
+    "_postman_id": "99c1ebed-2eba-4d10-972b-0203ef1b2c80",
+    "name": "HydroMax CA1 - Create Review Final Regression Tests",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "Postman tests for the HydroMax Create Review API.\n\nCovers successful review creation, purchase eligibility, duplicate reviews, input validation and JWT authentication.\n\nRun the application and update the database functions before testing. Configure the required test account credentials.\n\nSuccessful tests create a review in the database. Use the provided cleanup script before rerunning the collection."
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:3000",
+      "type": "string"
+    },
+    {
+      "key": "username",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "password",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "mikeUsername",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "mikePassword",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "token",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "mikeToken",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "createdReviewId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "malformedInputMessage",
+      "value": "Invalid product ID or rating.",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "01 Login - Johnsmith",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json",
+            "type": "text"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/auth/login",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "auth",
+            "login"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{{loginBody}}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "auth": {
+          "type": "noauth"
+        }
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.collectionVariables.unset(\"token\");",
+              "pm.collectionVariables.unset(\"createdReviewId\");",
+              "pm.collectionVariables.unset(\"mikeToken\");",
+              "const password = pm.variables.get(\"password\");",
+              "pm.variables.set(\"loginBody\", JSON.stringify({username: pm.variables.get(\"username\"), password: password || \"\"}));"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "let b;",
+              "try { b = pm.response.json(); } catch (e) { b = {}; }",
+              "pm.test(\"Authenticated as member 2\", () => { pm.expect(b.success).to.eql(true); pm.expect(b.member.id).to.eql(2); pm.expect(b.token).to.be.a(\"string\").and.not.empty; });",
+              "if (pm.response.code === 200 && b.success === true && b.member && b.member.id === 2 && typeof b.token === \"string\" && b.token.length > 0) {",
+              "  pm.collectionVariables.set(\"token\", b.token);",
+              "} else { pm.execution.setNextRequest(null); }"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "02 Missing JWT",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json",
+            "type": "text"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/review/create",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "review",
+            "create"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"productId\": 1,\n  \"rating\": 5,\n  \"reviewText\": \"Postman CA1 create-review test v2\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "auth": {
+          "type": "noauth"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 401\", () => pm.response.to.have.status(401));",
+              "pm.test(\"Failure response\", () => { const b = pm.response.json(); pm.expect(b.success).to.eql(false); pm.expect(b).not.to.have.property(\"reviewId\"); });",
+              "pm.test(\"Expected error message\", () => pm.expect(pm.response.json().message).to.eql(\"Access denied. No token provided.\"));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "03 Invalid JWT",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json",
+            "type": "text"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/review/create",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "review",
+            "create"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"productId\": 1,\n  \"rating\": 5,\n  \"reviewText\": \"Postman CA1 create-review test v2\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "invalid.jwt.token",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 403\", () => pm.response.to.have.status(403));",
+              "pm.test(\"Failure response\", () => { const b = pm.response.json(); pm.expect(b.success).to.eql(false); pm.expect(b).not.to.have.property(\"reviewId\"); });",
+              "pm.test(\"Expected error message\", () => pm.expect(pm.response.json().message).to.eql(\"Invalid or expired token.\"));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "04 Rating below range",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json",
+            "type": "text"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/review/create",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "review",
+            "create"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"productId\": 1,\n  \"rating\": 0,\n  \"reviewText\": \"Postman CA1 create-review test v2\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{token}}",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 400\", () => pm.response.to.have.status(400));",
+              "pm.test(\"Failure response\", () => { const b = pm.response.json(); pm.expect(b.success).to.eql(false); pm.expect(b).not.to.have.property(\"reviewId\"); });",
+              "pm.test(\"Expected error message\", () => pm.expect(pm.response.json().message).to.eql(\"Please select a rating between 1 and 5 stars.\"));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "05 Rating above range",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json",
+            "type": "text"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/review/create",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "review",
+            "create"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"productId\": 1,\n  \"rating\": 6,\n  \"reviewText\": \"Postman CA1 create-review test v2\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{token}}",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 400\", () => pm.response.to.have.status(400));",
+              "pm.test(\"Failure response\", () => { const b = pm.response.json(); pm.expect(b.success).to.eql(false); pm.expect(b).not.to.have.property(\"reviewId\"); });",
+              "pm.test(\"Expected error message\", () => pm.expect(pm.response.json().message).to.eql(\"Please select a rating between 1 and 5 stars.\"));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "06 Fractional rating",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json",
+            "type": "text"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/review/create",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "review",
+            "create"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"productId\": 1,\n  \"rating\": 2.5,\n  \"reviewText\": \"Postman CA1 create-review test v2\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{token}}",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 400\", () => pm.response.to.have.status(400));",
+              "pm.test(\"Failure response\", () => { const b = pm.response.json(); pm.expect(b.success).to.eql(false); pm.expect(b).not.to.have.property(\"reviewId\"); });",
+              "pm.test(\"Expected error message\", () => pm.expect(pm.response.json().message).to.eql(\"Please select a rating between 1 and 5 stars.\"));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "07 NULL rating",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json",
+            "type": "text"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/review/create",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "review",
+            "create"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"productId\": 1,\n  \"rating\": null,\n  \"reviewText\": \"Postman CA1 create-review test v2\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{token}}",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 400\", () => pm.response.to.have.status(400));",
+              "pm.test(\"Failure response\", () => { const b = pm.response.json(); pm.expect(b.success).to.eql(false); pm.expect(b).not.to.have.property(\"reviewId\"); });",
+              "pm.test(\"Expected error message\", () => pm.expect(pm.response.json().message).to.eql(\"Please select a rating.\"));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "08 Missing rating",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json",
+            "type": "text"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/review/create",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "review",
+            "create"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"productId\": 1,\n  \"reviewText\": \"Postman CA1 create-review test v2\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{token}}",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 400\", () => pm.response.to.have.status(400));",
+              "pm.test(\"Failure response\", () => { const b = pm.response.json(); pm.expect(b.success).to.eql(false); pm.expect(b).not.to.have.property(\"reviewId\"); });",
+              "pm.test(\"Expected error message\", () => pm.expect(pm.response.json().message).to.eql(\"Please select a rating.\"));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "09 Empty review text",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json",
+            "type": "text"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/review/create",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "review",
+            "create"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"productId\": 1,\n  \"rating\": 5,\n  \"reviewText\": \"\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{token}}",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 400\", () => pm.response.to.have.status(400));",
+              "pm.test(\"Failure response\", () => { const b = pm.response.json(); pm.expect(b.success).to.eql(false); pm.expect(b).not.to.have.property(\"reviewId\"); });",
+              "pm.test(\"Expected error message\", () => pm.expect(pm.response.json().message).to.eql(\"Please enter your review.\"));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "10 Space-only review text",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json",
+            "type": "text"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/review/create",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "review",
+            "create"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"productId\": 1,\n  \"rating\": 5,\n  \"reviewText\": \"   \"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{token}}",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 400\", () => pm.response.to.have.status(400));",
+              "pm.test(\"Failure response\", () => { const b = pm.response.json(); pm.expect(b.success).to.eql(false); pm.expect(b).not.to.have.property(\"reviewId\"); });",
+              "pm.test(\"Expected error message\", () => pm.expect(pm.response.json().message).to.eql(\"Please enter your review.\"));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "11 Tab-only review text",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json",
+            "type": "text"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/review/create",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "review",
+            "create"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"productId\": 1,\n  \"rating\": 5,\n  \"reviewText\": \"\\t\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{token}}",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 400\", () => pm.response.to.have.status(400));",
+              "pm.test(\"Failure response\", () => { const b = pm.response.json(); pm.expect(b.success).to.eql(false); pm.expect(b).not.to.have.property(\"reviewId\"); });",
+              "pm.test(\"Expected error message\", () => pm.expect(pm.response.json().message).to.eql(\"Please enter your review.\"));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "12 Newline-only review text",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json",
+            "type": "text"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/review/create",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "review",
+            "create"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"productId\": 1,\n  \"rating\": 5,\n  \"reviewText\": \"\\n\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{token}}",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 400\", () => pm.response.to.have.status(400));",
+              "pm.test(\"Failure response\", () => { const b = pm.response.json(); pm.expect(b.success).to.eql(false); pm.expect(b).not.to.have.property(\"reviewId\"); });",
+              "pm.test(\"Expected error message\", () => pm.expect(pm.response.json().message).to.eql(\"Please enter your review.\"));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "13 Mixed whitespace review text",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json",
+            "type": "text"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/review/create",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "review",
+            "create"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"productId\": 1,\n  \"rating\": 5,\n  \"reviewText\": \"\\t \\n\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{token}}",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 400\", () => pm.response.to.have.status(400));",
+              "pm.test(\"Failure response\", () => { const b = pm.response.json(); pm.expect(b.success).to.eql(false); pm.expect(b).not.to.have.property(\"reviewId\"); });",
+              "pm.test(\"Expected error message\", () => pm.expect(pm.response.json().message).to.eql(\"Please enter your review.\"));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "14 NULL review text",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json",
+            "type": "text"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/review/create",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "review",
+            "create"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"productId\": 1,\n  \"rating\": 5,\n  \"reviewText\": null\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{token}}",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 400\", () => pm.response.to.have.status(400));",
+              "pm.test(\"Failure response\", () => { const b = pm.response.json(); pm.expect(b.success).to.eql(false); pm.expect(b).not.to.have.property(\"reviewId\"); });",
+              "pm.test(\"Expected error message\", () => pm.expect(pm.response.json().message).to.eql(\"Please enter your review.\"));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "15 Missing review text",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json",
+            "type": "text"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/review/create",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "review",
+            "create"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"productId\": 1,\n  \"rating\": 5\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{token}}",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 400\", () => pm.response.to.have.status(400));",
+              "pm.test(\"Failure response\", () => { const b = pm.response.json(); pm.expect(b.success).to.eql(false); pm.expect(b).not.to.have.property(\"reviewId\"); });",
+              "pm.test(\"Expected error message\", () => pm.expect(pm.response.json().message).to.eql(\"Please enter your review.\"));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "16 Invalid product ID",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json",
+            "type": "text"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/review/create",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "review",
+            "create"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"productId\": 2147483647,\n  \"rating\": 5,\n  \"reviewText\": \"Postman CA1 create-review test v2\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{token}}",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 400\", () => pm.response.to.have.status(400));",
+              "pm.test(\"Failure response\", () => { const b = pm.response.json(); pm.expect(b.success).to.eql(false); pm.expect(b).not.to.have.property(\"reviewId\"); });",
+              "pm.test(\"Expected error message\", () => pm.expect(pm.response.json().message).to.eql(\"The selected product does not exist.\"));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "17 NULL product ID",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json",
+            "type": "text"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/review/create",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "review",
+            "create"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"productId\": null,\n  \"rating\": 5,\n  \"reviewText\": \"Postman CA1 create-review test v2\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{token}}",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 400\", () => pm.response.to.have.status(400));",
+              "pm.test(\"Failure response\", () => { const b = pm.response.json(); pm.expect(b.success).to.eql(false); pm.expect(b).not.to.have.property(\"reviewId\"); });",
+              "pm.test(\"Expected error message\", () => pm.expect(pm.response.json().message).to.eql(\"Please select a product.\"));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "18 Missing product ID",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json",
+            "type": "text"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/review/create",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "review",
+            "create"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"rating\": 5,\n  \"reviewText\": \"Postman CA1 create-review test v2\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{token}}",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 400\", () => pm.response.to.have.status(400));",
+              "pm.test(\"Failure response\", () => { const b = pm.response.json(); pm.expect(b.success).to.eql(false); pm.expect(b).not.to.have.property(\"reviewId\"); });",
+              "pm.test(\"Expected error message\", () => pm.expect(pm.response.json().message).to.eql(\"Please select a product.\"));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "19 Malformed product ID",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json",
+            "type": "text"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/review/create",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "review",
+            "create"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"productId\": \"abc\",\n  \"rating\": 5,\n  \"reviewText\": \"Postman CA1 create-review test v2\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{token}}",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 400\", () => pm.response.to.have.status(400));",
+              "pm.test(\"Failure response\", () => { const b = pm.response.json(); pm.expect(b.success).to.eql(false); pm.expect(b).not.to.have.property(\"reviewId\"); });",
+              "pm.test(\"Expected error message\", () => pm.expect(pm.response.json().message).to.eql(pm.variables.get(\"malformedInputMessage\")));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "20 Malformed rating",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json",
+            "type": "text"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/review/create",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "review",
+            "create"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"productId\": 1,\n  \"rating\": \"abc\",\n  \"reviewText\": \"Postman CA1 create-review test v2\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{token}}",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 400\", () => pm.response.to.have.status(400));",
+              "pm.test(\"Failure response\", () => { const b = pm.response.json(); pm.expect(b.success).to.eql(false); pm.expect(b).not.to.have.property(\"reviewId\"); });",
+              "pm.test(\"Expected error message\", () => pm.expect(pm.response.json().message).to.eql(pm.variables.get(\"malformedInputMessage\")));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "21 Out-of-range integer product ID",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json",
+            "type": "text"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/review/create",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "review",
+            "create"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"productId\": 2147483648,\n  \"rating\": 5,\n  \"reviewText\": \"Postman CA1 create-review test v2\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{token}}",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 400\", () => pm.response.to.have.status(400));",
+              "pm.test(\"Failure response\", () => { const b = pm.response.json(); pm.expect(b.success).to.eql(false); pm.expect(b).not.to.have.property(\"reviewId\"); });",
+              "pm.test(\"Expected error message\", () => pm.expect(pm.response.json().message).to.eql(pm.variables.get(\"malformedInputMessage\")));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "22 Product not purchased",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json",
+            "type": "text"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/review/create",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "review",
+            "create"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"productId\": 20,\n  \"rating\": 5,\n  \"reviewText\": \"Postman CA1 create-review test v2\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{token}}",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 400\", () => pm.response.to.have.status(400));",
+              "pm.test(\"Failure response\", () => { const b = pm.response.json(); pm.expect(b.success).to.eql(false); pm.expect(b).not.to.have.property(\"reviewId\"); });",
+              "pm.test(\"Expected error message\", () => pm.expect(pm.response.json().message).to.eql(\"You can only review products you have purchased in a completed order.\"));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "23 Impersonation rejected - memberId ignored",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json",
+            "type": "text"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/review/create",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "review",
+            "create"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"productId\": 2,\n  \"rating\": 5,\n  \"reviewText\": \"Postman CA1 create-review test v2\",\n  \"memberId\": 3\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{token}}",
+              "type": "string"
+            }
+          ]
+        },
+        "description": "John is authenticated. Product 2 was purchased by Jane but not John. Supplying Jane's ID must not grant eligibility."
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 400\", () => pm.response.to.have.status(400));",
+              "pm.test(\"Failure response\", () => { const b = pm.response.json(); pm.expect(b.success).to.eql(false); pm.expect(b).not.to.have.property(\"reviewId\"); });",
+              "pm.test(\"Expected error message\", () => pm.expect(pm.response.json().message).to.eql(\"You can only review products you have purchased in a completed order.\"));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "24 Successful creation",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json",
+            "type": "text"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/review/create",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "review",
+            "create"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"productId\": 1,\n  \"rating\": 5,\n  \"reviewText\": \"Postman CA1 create-review test v2\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{token}}",
+              "type": "string"
+            }
+          ]
+        },
+        "description": "Creates a real review; captures its ID for manual cleanup. Run after all John validation tests."
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));",
+              "let b; try { b = pm.response.json(); } catch (e) { b = {}; }",
+              "pm.test(\"Successful response with valid review ID\", () => { pm.expect(b.success).to.eql(true); pm.expect(Number.isInteger(b.reviewId) && b.reviewId > 0).to.eql(true); });",
+              "if (pm.response.code === 201 && b.success === true && Number.isInteger(b.reviewId) && b.reviewId > 0) { pm.collectionVariables.set(\"createdReviewId\", String(b.reviewId)); } else { pm.execution.setNextRequest(null); }"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "25 Duplicate review",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json",
+            "type": "text"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/review/create",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "review",
+            "create"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"productId\": 1,\n  \"rating\": 5,\n  \"reviewText\": \"Postman CA1 create-review test v2\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{token}}",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 409\", () => pm.response.to.have.status(409));",
+              "pm.test(\"Failure response\", () => { const b = pm.response.json(); pm.expect(b.success).to.eql(false); pm.expect(b).not.to.have.property(\"reviewId\"); });",
+              "pm.test(\"Expected error message\", () => pm.expect(pm.response.json().message).to.eql(\"You have already reviewed this product.\"));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "26 Login - Mikewong",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json",
+            "type": "text"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/auth/login",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "auth",
+            "login"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{{loginBody}}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "auth": {
+          "type": "noauth"
+        }
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.collectionVariables.unset(\"mikeToken\");",
+              "const password = pm.variables.get(\"mikePassword\") || pm.variables.get(\"password\");",
+              "pm.variables.set(\"loginBody\", JSON.stringify({username: pm.variables.get(\"mikeUsername\"), password: password || \"\"}));"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "let b;",
+              "try { b = pm.response.json(); } catch (e) { b = {}; }",
+              "pm.test(\"Authenticated as member 4\", () => { pm.expect(b.success).to.eql(true); pm.expect(b.member.id).to.eql(4); pm.expect(b.token).to.be.a(\"string\").and.not.empty; });",
+              "if (pm.response.code === 200 && b.success === true && b.member && b.member.id === 4 && typeof b.token === \"string\" && b.token.length > 0) {",
+              "  pm.collectionVariables.set(\"mikeToken\", b.token);",
+              "} else { pm.execution.setNextRequest(null); }"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "27 Product purchased only in PACKING order",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json",
+            "type": "text"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/review/create",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "review",
+            "create"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"productId\": 4,\n  \"rating\": 5,\n  \"reviewText\": \"Postman CA1 create-review test v2\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{mikeToken}}",
+              "type": "string"
+            }
+          ]
+        },
+        "description": "Seeded member 4 purchased product 4 in PACKING order 16 only."
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 400\", () => pm.response.to.have.status(400));",
+              "pm.test(\"Failure response\", () => { const b = pm.response.json(); pm.expect(b.success).to.eql(false); pm.expect(b).not.to.have.property(\"reviewId\"); });",
+              "pm.test(\"Expected error message\", () => pm.expect(pm.response.json().message).to.eql(\"You can only review products you have purchased in a completed order.\"));",
+              "pm.collectionVariables.unset(\"token\");",
+              "pm.collectionVariables.unset(\"mikeToken\");"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}
