@@ -15,3 +15,12 @@ module.exports.getReviews = function getReviews(memberId) {
       return result.rows;
     });
 };
+
+module.exports.updateReview = function updateReview(memberId, reviewId, rating, reviewText) {
+  return query(
+    "SELECT public.update_review($1, $2, $3, $4) AS review_id",
+    [memberId, reviewId, rating, reviewText]
+  ).then(function (result) {
+    return result.rows[0].reviewId;
+  });
+};
