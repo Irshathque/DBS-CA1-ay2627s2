@@ -24,3 +24,12 @@ module.exports.updateReview = function updateReview(memberId, reviewId, rating, 
     return result.rows[0].reviewId;
   });
 };
+
+module.exports.deleteReview = function deleteReview(memberId, reviewId) {
+  return query(
+    "SELECT public.delete_review($1, $2) AS review_id",
+    [memberId, reviewId]
+  ).then(function (result) {
+    return result.rows[0].reviewId;
+  });
+};
