@@ -8,3 +8,10 @@ module.exports.createComment = function createComment(memberId, reviewId, commen
     return result.rows[0].commentId;
   });
 };
+
+module.exports.getComments = function getComments(memberId, reviewId) {
+  return query("SELECT * FROM public.get_comments($1, $2)", [memberId, reviewId])
+    .then(function (result) {
+      return result.rows;
+    });
+};
