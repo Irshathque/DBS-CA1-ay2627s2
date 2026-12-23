@@ -15,3 +15,10 @@ module.exports.getComments = function getComments(memberId, reviewId) {
       return result.rows;
     });
 };
+
+module.exports.deleteComment = function deleteComment(memberId, commentId) {
+  return query("SELECT public.delete_comment($1, $2) AS comment_id", [memberId, commentId])
+    .then(function (result) {
+      return result.rows[0].commentId;
+    });
+};
