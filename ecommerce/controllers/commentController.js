@@ -1,0 +1,28 @@
+const commentModel = require("../models/commentModel");
+
+module.exports.createComment = function (req, res) {
+  const memberId = req.user.id;
+  const { reviewId, commentText, parentCommentId = null } = req.body || {};
+
+  return commentModel
+    .createComment(memberId, reviewId, commentText, parentCommentId)
+    .then(function (commentId) {
+      return res.status(201).json({ success: true, commentId });
+    })
+    .catch(function (err) {
+      if (err.code === "P0001") {
+        return res.status(400).json({ success: false, message: err.message });
+      }
+
+      // PostgreSQL may reject a malformed ID before the function can validate it.
+      if (err.code === "22P02" || err.code === "22003") {
+        return res.status(400).json({
+          success: false,
+          message: "Invalid review or parent comment ID.",
+        });
+      }
+
+      console.error(err);
+      return res.status(500).json({ success: false, message: "Server error." });
+    });
+};

@@ -1,0 +1,80 @@
+-- ============================================
+-- COMMENT FUNCTIONS
+-- ============================================
+
+-- Creates a top-level comment or a reply on an existing review.
+-- Lock the review before the parent comment so concurrent deletion or
+-- soft deletion cannot change the checked rows before insertion.
+CREATE OR REPLACE FUNCTION public.create_comment (
+    p_member_id INTEGER,
+    p_review_id INTEGER,
+    p_comment_text TEXT,
+    p_parent_comment_id INTEGER DEFAULT NULL
+) RETURNS INTEGER AS $$
+DECLARE
+    v_review_author_id INTEGER;
+    v_parent_review_id INTEGER;
+    v_parent_member_id INTEGER;
+    v_parent_is_deleted BOOLEAN;
+    v_comment_id INTEGER;
+BEGIN
+    IF p_member_id IS NULL OR NOT EXISTS (
+        SELECT 1 FROM public.member AS m WHERE m.id = p_member_id
+    ) THEN
+        RAISE EXCEPTION 'Your account could not be found. Please log in again.';
+    END IF;
+
+    IF p_review_id IS NULL THEN
+        RAISE EXCEPTION 'Please select a review to comment on.';
+    END IF;
+
+    -- This lock blocks review deletion until the comment has been inserted.
+    SELECT r.member_id INTO v_review_author_id
+    FROM public.review AS r
+    WHERE r.id = p_review_id
+    FOR KEY SHARE;
+
+    IF NOT FOUND THEN
+        RAISE EXCEPTION 'The selected review does not exist.';
+    END IF;
+
+    IF p_comment_text IS NULL OR p_comment_text !~ '[^[:space:]]' THEN
+        RAISE EXCEPTION 'Please enter a comment.';
+    END IF;
+
+    IF p_parent_comment_id IS NULL THEN
+        IF v_review_author_id = p_member_id THEN
+            RAISE EXCEPTION 'You cannot post a top-level comment on your own review.';
+        END IF;
+    ELSE
+        -- FOR SHARE also blocks a concurrent soft delete of the parent.
+        SELECT c.review_id, c.member_id, c.is_deleted
+        INTO v_parent_review_id, v_parent_member_id, v_parent_is_deleted
+        FROM public.comment AS c
+        WHERE c.id = p_parent_comment_id
+        FOR SHARE;
+
+        IF NOT FOUND THEN
+            RAISE EXCEPTION 'The comment you are replying to does not exist.';
+        END IF;
+
+        IF v_parent_review_id <> p_review_id THEN
+            RAISE EXCEPTION 'You can only reply to comments on the same review.';
+        END IF;
+
+        IF v_parent_is_deleted THEN
+            RAISE EXCEPTION 'You cannot reply to a deleted comment.';
+        END IF;
+
+        IF p_member_id = v_review_author_id AND v_parent_member_id = p_member_id THEN
+            RAISE EXCEPTION 'You can only reply to other members'' comments on your own review.';
+        END IF;
+    END IF;
+
+    INSERT INTO public.comment (review_id, member_id, parent_comment_id, comment_text)
+    VALUES (p_review_id, p_member_id, p_parent_comment_id, p_comment_text)
+    RETURNING id INTO v_comment_id;
+
+    RETURN v_comment_id;
+END;
+$$ LANGUAGE PLPGSQL;

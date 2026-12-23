@@ -1,0 +1,10 @@
+const { query } = require("../config/database");
+
+module.exports.createComment = function createComment(memberId, reviewId, commentText, parentCommentId) {
+  return query(
+    "SELECT public.create_comment($1, $2, $3, $4) AS comment_id",
+    [memberId, reviewId, commentText, parentCommentId]
+  ).then(function (result) {
+    return result.rows[0].commentId;
+  });
+};
