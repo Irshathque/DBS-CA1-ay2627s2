@@ -7,6 +7,7 @@ WHERE (r.member_id = 3 AND r.product_id = 7)
     OR (r.member_id = 5 AND r.product_id = 6)
 ORDER BY r.id, c.id;
 
+-- CONFIRMED CLEANUP
 BEGIN;
 
 DO $$

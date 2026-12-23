@@ -26,3 +26,26 @@ module.exports.createComment = function (req, res) {
       return res.status(500).json({ success: false, message: "Server error." });
     });
 };
+
+module.exports.getComments = function (req, res) {
+  const memberId = req.user.id;
+  const reviewId = req.params.reviewId;
+
+  return commentModel
+    .getComments(memberId, reviewId)
+    .then(function (comments) {
+      return res.status(200).json({ success: true, comments });
+    })
+    .catch(function (err) {
+      if (err.code === "P0001") {
+        return res.status(400).json({ success: false, message: err.message });
+      }
+
+      if (err.code === "22P02" || err.code === "22003") {
+        return res.status(400).json({ success: false, message: "Invalid review ID." });
+      }
+
+      console.error(err);
+      return res.status(500).json({ success: false, message: "Server error." });
+    });
+};

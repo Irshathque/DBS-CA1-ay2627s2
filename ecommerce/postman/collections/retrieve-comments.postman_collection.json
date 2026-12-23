@@ -1,0 +1,1348 @@
+{
+  "info": {
+    "_postman_id": "fcad3e21-7a51-4b49-91fb-40d542ecb8df",
+    "name": "Retrieve Comments",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "Creates Janet's independent product 8, 11 and 5 reviews and marked comments through existing APIs. Checks flat retrieval, nested relationships, ordering, permissions, validation and unchanged records. Cleanup remains manual."
+  },
+  "item": [
+    {
+      "name": "01 Login - Janetaylor",
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.collectionVariables.unset(\"janetToken\");",
+              "pm.variables.set(\"loginBody\", JSON.stringify({username:pm.variables.get(\"janetUsername\"),password:pm.variables.get(\"janetPassword\")||\"\"}));"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "let b={}; try{b=pm.response.json();}catch(e){}",
+              "pm.test(\"Authenticated as member 3\", () => {pm.expect(b.success).to.eql(true);pm.expect(b.member.id).to.eql(3);pm.expect(b.token).to.be.a(\"string\").and.not.empty;});",
+              "if(pm.response.code===200&&b.member&&b.member.id===3&&typeof b.token===\"string\")pm.collectionVariables.set(\"janetToken\",b.token);else pm.execution.setNextRequest(null);"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json",
+            "type": "text"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/auth/login",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "auth",
+            "login"
+          ]
+        },
+        "auth": {
+          "type": "noauth"
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{{loginBody}}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "02 Login - Mikewong",
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.collectionVariables.unset(\"mikeToken\");",
+              "pm.variables.set(\"loginBody\", JSON.stringify({username:pm.variables.get(\"mikeUsername\"),password:pm.variables.get(\"mikePassword\")||\"\"}));"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "let b={}; try{b=pm.response.json();}catch(e){}",
+              "pm.test(\"Authenticated as member 4\", () => {pm.expect(b.success).to.eql(true);pm.expect(b.member.id).to.eql(4);pm.expect(b.token).to.be.a(\"string\").and.not.empty;});",
+              "if(pm.response.code===200&&b.member&&b.member.id===4&&typeof b.token===\"string\")pm.collectionVariables.set(\"mikeToken\",b.token);else pm.execution.setNextRequest(null);"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json",
+            "type": "text"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/auth/login",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "auth",
+            "login"
+          ]
+        },
+        "auth": {
+          "type": "noauth"
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{{loginBody}}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "03 Login - Sarahlee",
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.collectionVariables.unset(\"sarahToken\");",
+              "pm.variables.set(\"loginBody\", JSON.stringify({username:pm.variables.get(\"sarahUsername\"),password:pm.variables.get(\"sarahPassword\")||\"\"}));"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "let b={}; try{b=pm.response.json();}catch(e){}",
+              "pm.test(\"Authenticated as member 5\", () => {pm.expect(b.success).to.eql(true);pm.expect(b.member.id).to.eql(5);pm.expect(b.token).to.be.a(\"string\").and.not.empty;});",
+              "if(pm.response.code===200&&b.member&&b.member.id===5&&typeof b.token===\"string\")pm.collectionVariables.set(\"sarahToken\",b.token);else pm.execution.setNextRequest(null);"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json",
+            "type": "text"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/auth/login",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "auth",
+            "login"
+          ]
+        },
+        "auth": {
+          "type": "noauth"
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{{loginBody}}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "04 Check Janet product 8, 11 and 5 fixtures are free",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "let b={};try{b=pm.response.json();}catch(e){}",
+              "pm.test(\"All three review pairs are free\", () => {pm.expect(b.success).to.eql(true);pm.expect(b.reviews).to.be.an(\"array\");pm.expect(b.reviews.some(r=>[8,11,5].includes(r.productId))).to.eql(false);});",
+              "if(pm.response.code!==200||!Array.isArray(b.reviews)||b.reviews.some(r=>[8,11,5].includes(r.productId)))pm.execution.setNextRequest(null);"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/review/retrieve/all",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "review",
+            "retrieve",
+            "all"
+          ]
+        },
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{janetToken}}",
+              "type": "string"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "05 Create main Janet product 8 review",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));",
+              "let b={}; try{b=pm.response.json();}catch(e){}",
+              "pm.test(\"Created reviewId returned\", () => {pm.expect(b.success).to.eql(true);pm.expect(Number.isInteger(b.reviewId)&&b.reviewId>0).to.eql(true);});",
+              "if(pm.response.code===201&&b.success===true&&Number.isInteger(b.reviewId))pm.collectionVariables.set(\"mainReviewId\",String(b.reviewId));else pm.execution.setNextRequest(null);"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json",
+            "type": "text"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/review/create",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "review",
+            "create"
+          ]
+        },
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{janetToken}}",
+              "type": "string"
+            }
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\"productId\":8,\"rating\":4,\"reviewText\":\"Postman CA1 retrieve-comments Janet product 8 v1\"}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "06 Create unrelated Janet product 11 review",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));",
+              "let b={}; try{b=pm.response.json();}catch(e){}",
+              "pm.test(\"Created reviewId returned\", () => {pm.expect(b.success).to.eql(true);pm.expect(Number.isInteger(b.reviewId)&&b.reviewId>0).to.eql(true);});",
+              "if(pm.response.code===201&&b.success===true&&Number.isInteger(b.reviewId))pm.collectionVariables.set(\"otherReviewId\",String(b.reviewId));else pm.execution.setNextRequest(null);"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json",
+            "type": "text"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/review/create",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "review",
+            "create"
+          ]
+        },
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{janetToken}}",
+              "type": "string"
+            }
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\"productId\":11,\"rating\":5,\"reviewText\":\"Postman CA1 retrieve-comments Janet product 11 v1\"}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "07 Create empty Janet product 5 review",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));",
+              "let b={}; try{b=pm.response.json();}catch(e){}",
+              "pm.test(\"Created reviewId returned\", () => {pm.expect(b.success).to.eql(true);pm.expect(Number.isInteger(b.reviewId)&&b.reviewId>0).to.eql(true);});",
+              "if(pm.response.code===201&&b.success===true&&Number.isInteger(b.reviewId))pm.collectionVariables.set(\"emptyReviewId\",String(b.reviewId));else pm.execution.setNextRequest(null);"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json",
+            "type": "text"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/review/create",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "review",
+            "create"
+          ]
+        },
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{janetToken}}",
+              "type": "string"
+            }
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\"productId\":5,\"rating\":3,\"reviewText\":\"Postman CA1 retrieve-comments Janet product 5 empty v1\"}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "08 Mike creates top-level comment",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));",
+              "let b={}; try{b=pm.response.json();}catch(e){}",
+              "pm.test(\"Created commentId returned\", () => {pm.expect(b.success).to.eql(true);pm.expect(Number.isInteger(b.commentId)&&b.commentId>0).to.eql(true);});",
+              "if(pm.response.code===201&&b.success===true&&Number.isInteger(b.commentId))pm.collectionVariables.set(\"mikeTopId\",String(b.commentId));else pm.execution.setNextRequest(null);"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json",
+            "type": "text"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/comment/create",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "comment",
+            "create"
+          ]
+        },
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{mikeToken}}",
+              "type": "string"
+            }
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\"reviewId\":{{mainReviewId}},\"commentText\":\"Postman CA1 retrieve-comments Mike top v1\"}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "09 Janet replies to Mike",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));",
+              "let b={}; try{b=pm.response.json();}catch(e){}",
+              "pm.test(\"Created commentId returned\", () => {pm.expect(b.success).to.eql(true);pm.expect(Number.isInteger(b.commentId)&&b.commentId>0).to.eql(true);});",
+              "if(pm.response.code===201&&b.success===true&&Number.isInteger(b.commentId))pm.collectionVariables.set(\"janetReplyId\",String(b.commentId));else pm.execution.setNextRequest(null);"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json",
+            "type": "text"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/comment/create",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "comment",
+            "create"
+          ]
+        },
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{janetToken}}",
+              "type": "string"
+            }
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\"reviewId\":{{mainReviewId}},\"commentText\":\"Postman CA1 retrieve-comments Janet reply v1\",\"parentCommentId\":{{mikeTopId}}}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "10 Sarah creates nested reply",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));",
+              "let b={}; try{b=pm.response.json();}catch(e){}",
+              "pm.test(\"Created commentId returned\", () => {pm.expect(b.success).to.eql(true);pm.expect(Number.isInteger(b.commentId)&&b.commentId>0).to.eql(true);});",
+              "if(pm.response.code===201&&b.success===true&&Number.isInteger(b.commentId))pm.collectionVariables.set(\"sarahNestedId\",String(b.commentId));else pm.execution.setNextRequest(null);"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json",
+            "type": "text"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/comment/create",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "comment",
+            "create"
+          ]
+        },
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{sarahToken}}",
+              "type": "string"
+            }
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\"reviewId\":{{mainReviewId}},\"commentText\":\"Postman CA1 retrieve-comments Sarah nested v1\",\"parentCommentId\":{{janetReplyId}}}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "11 Mike replies to his own comment",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));",
+              "let b={}; try{b=pm.response.json();}catch(e){}",
+              "pm.test(\"Created commentId returned\", () => {pm.expect(b.success).to.eql(true);pm.expect(Number.isInteger(b.commentId)&&b.commentId>0).to.eql(true);});",
+              "if(pm.response.code===201&&b.success===true&&Number.isInteger(b.commentId))pm.collectionVariables.set(\"mikeOwnReplyId\",String(b.commentId));else pm.execution.setNextRequest(null);"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json",
+            "type": "text"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/comment/create",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "comment",
+            "create"
+          ]
+        },
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{mikeToken}}",
+              "type": "string"
+            }
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\"reviewId\":{{mainReviewId}},\"commentText\":\"Postman CA1 retrieve-comments Mike own reply v1\",\"parentCommentId\":{{mikeTopId}}}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "12 Sarah comments on unrelated review",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));",
+              "let b={}; try{b=pm.response.json();}catch(e){}",
+              "pm.test(\"Created commentId returned\", () => {pm.expect(b.success).to.eql(true);pm.expect(Number.isInteger(b.commentId)&&b.commentId>0).to.eql(true);});",
+              "if(pm.response.code===201&&b.success===true&&Number.isInteger(b.commentId))pm.collectionVariables.set(\"sarahOtherId\",String(b.commentId));else pm.execution.setNextRequest(null);"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json",
+            "type": "text"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/comment/create",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "comment",
+            "create"
+          ]
+        },
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{sarahToken}}",
+              "type": "string"
+            }
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\"reviewId\":{{otherReviewId}},\"commentText\":\"Postman CA1 retrieve-comments Sarah other review v1\"}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "13 Retrieve main discussion as Janet",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "let b={};try{b=pm.response.json();}catch(e){}",
+              "pm.test(\"Success and four-comment array\", () => {pm.expect(b.success).to.eql(true);pm.expect(b.comments).to.be.an(\"array\").with.lengthOf(4);});",
+              "const rows=b.comments||[];",
+              "const vars=pm.collectionVariables;",
+              "const expected=[",
+              "{commentId:Number(vars.get(\"mikeTopId\")),memberId:4,username:\"mikewong\",parentCommentId:null,commentText:\"Postman CA1 retrieve-comments Mike top v1\",canReply:true,canDelete:false},",
+              "{commentId:Number(vars.get(\"janetReplyId\")),memberId:3,username:\"janetaylor\",parentCommentId:Number(vars.get(\"mikeTopId\")),commentText:\"Postman CA1 retrieve-comments Janet reply v1\",canReply:false,canDelete:true},",
+              "{commentId:Number(vars.get(\"sarahNestedId\")),memberId:5,username:\"sarahlee\",parentCommentId:Number(vars.get(\"janetReplyId\")),commentText:\"Postman CA1 retrieve-comments Sarah nested v1\",canReply:true,canDelete:false},",
+              "{commentId:Number(vars.get(\"mikeOwnReplyId\")),memberId:4,username:\"mikewong\",parentCommentId:Number(vars.get(\"mikeTopId\")),commentText:\"Postman CA1 retrieve-comments Mike own reply v1\",canReply:true,canDelete:false}",
+              "];",
+              "pm.test(\"All fields, authors, parent links and Janet permissions\", () => {",
+              " const fields=[\"commentId\",\"reviewId\",\"memberId\",\"username\",\"parentCommentId\",\"commentText\",\"createdAt\",\"isDeleted\",\"deletedAt\",\"canReply\",\"canDelete\"].sort();",
+              " pm.expect(rows.length).to.eql(4);",
+              " rows.forEach((r,i)=>{",
+              "  pm.expect(Object.keys(r).sort()).to.eql(fields);",
+              "  const e=expected[i];for(const key of Object.keys(e))pm.expect(r[key],key+\" at row \"+i).to.eql(e[key]);",
+              "  pm.expect(r.reviewId).to.eql(Number(vars.get(\"mainReviewId\")));",
+              "  pm.expect(r.createdAt).to.be.a(\"string\");",
+              "  pm.expect(Number.isNaN(Date.parse(r.createdAt))).to.eql(false);",
+              "  pm.expect(r.isDeleted).to.eql(false);pm.expect(r.deletedAt).to.eql(null);",
+              " });",
+              " pm.expect(rows.some(r=>r.commentId===Number(vars.get(\"sarahOtherId\")))).to.eql(false);",
+              "});",
+              "pm.test(\"Deterministic createdAt then comment ID ordering\", () => {",
+              " pm.expect(rows.map(r=>r.commentId)).to.eql(expected.map(e=>e.commentId));",
+              " for(let i=1;i<rows.length;i++){",
+              "  const previous=Date.parse(rows[i-1].createdAt),current=Date.parse(rows[i].createdAt);",
+              "  pm.expect(current>=previous).to.eql(true);",
+              "  if(current===previous)pm.expect(rows[i].commentId>rows[i-1].commentId).to.eql(true);",
+              " }",
+              "});",
+              "if(pm.response.code===200&&rows.length===4)vars.set(\"janetSnapshot\",JSON.stringify(rows));else pm.execution.setNextRequest(null);"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/comment/retrieve/{{mainReviewId}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "comment",
+            "retrieve",
+            "{{mainReviewId}}"
+          ]
+        },
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{janetToken}}",
+              "type": "string"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "14 Retrieve main discussion as Mike",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "let b={};try{b=pm.response.json();}catch(e){}",
+              "pm.test(\"Mike sees the same four comments\", () => {pm.expect(b.success).to.eql(true);pm.expect((b.comments||[]).map(r=>r.commentId)).to.eql(JSON.parse(pm.collectionVariables.get(\"janetSnapshot\")).map(r=>r.commentId));});",
+              "pm.test(\"Mike can reply to and delete own active comments\", () => {const rows=b.comments||[];for(const name of [\"mikeTopId\",\"mikeOwnReplyId\"]){const r=rows.find(x=>x.commentId===Number(pm.collectionVariables.get(name)));pm.expect(r).to.exist;pm.expect(r.canReply).to.eql(true);pm.expect(r.canDelete).to.eql(true);}for(const name of [\"janetReplyId\",\"sarahNestedId\"]){const r=rows.find(x=>x.commentId===Number(pm.collectionVariables.get(name)));pm.expect(r).to.exist;pm.expect(r.canReply).to.eql(true);pm.expect(r.canDelete).to.eql(false);}});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/comment/retrieve/{{mainReviewId}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "comment",
+            "retrieve",
+            "{{mainReviewId}}"
+          ]
+        },
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{mikeToken}}",
+              "type": "string"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "15 Retrieve main discussion as Sarah",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "let b={};try{b=pm.response.json();}catch(e){}",
+              "pm.test(\"Sarah sees the same four comments\", () => {pm.expect(b.success).to.eql(true);pm.expect((b.comments||[]).map(r=>r.commentId)).to.eql(JSON.parse(pm.collectionVariables.get(\"janetSnapshot\")).map(r=>r.commentId));});",
+              "pm.test(\"Sarah owns only her nested reply\", () => {const rows=b.comments||[];for(const r of rows){pm.expect(r.canReply).to.eql(true);pm.expect(r.canDelete).to.eql(r.commentId===Number(pm.collectionVariables.get(\"sarahNestedId\")));}});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/comment/retrieve/{{mainReviewId}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "comment",
+            "retrieve",
+            "{{mainReviewId}}"
+          ]
+        },
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{sarahToken}}",
+              "type": "string"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "16 Retrieve unrelated review separately",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "let b={};try{b=pm.response.json();}catch(e){}",
+              "pm.test(\"Only Sarah's other-review comment is returned\", () => {pm.expect(b.success).to.eql(true);pm.expect(b.comments).to.be.an(\"array\").with.lengthOf(1);const r=b.comments[0];pm.expect(r.commentId).to.eql(Number(pm.collectionVariables.get(\"sarahOtherId\")));pm.expect(r.reviewId).to.eql(Number(pm.collectionVariables.get(\"otherReviewId\")));pm.expect(r.memberId).to.eql(5);pm.expect(r.username).to.eql(\"sarahlee\");pm.expect(r.parentCommentId).to.eql(null);pm.expect(r.commentText).to.eql(\"Postman CA1 retrieve-comments Sarah other review v1\");pm.expect(Number.isNaN(Date.parse(r.createdAt))).to.eql(false);pm.expect(r.isDeleted).to.eql(false);pm.expect(r.deletedAt).to.eql(null);pm.expect(r.canReply).to.eql(true);pm.expect(r.canDelete).to.eql(false);});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/comment/retrieve/{{otherReviewId}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "comment",
+            "retrieve",
+            "{{otherReviewId}}"
+          ]
+        },
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{janetToken}}",
+              "type": "string"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "17 Retrieve empty review",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "let b={};try{b=pm.response.json();}catch(e){}",
+              "pm.test(\"Empty comments array\", () => {pm.expect(b.success).to.eql(true);pm.expect(b.comments).to.eql([]);});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/comment/retrieve/{{emptyReviewId}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "comment",
+            "retrieve",
+            "{{emptyReviewId}}"
+          ]
+        },
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{janetToken}}",
+              "type": "string"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "18 Nonexistent review ID",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 400\", () => pm.response.to.have.status(400));",
+              "let b={}; try{b=pm.response.json();}catch(e){}",
+              "pm.test(\"Exact error message\", () => {pm.expect(b.success).to.eql(false);pm.expect(b.message).to.eql(\"The selected review does not exist.\");});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/comment/retrieve/2147483647",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "comment",
+            "retrieve",
+            "2147483647"
+          ]
+        },
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{janetToken}}",
+              "type": "string"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "19 Malformed review ID",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 400\", () => pm.response.to.have.status(400));",
+              "let b={}; try{b=pm.response.json();}catch(e){}",
+              "pm.test(\"Exact error message\", () => {pm.expect(b.success).to.eql(false);pm.expect(b.message).to.eql(\"Invalid review ID.\");});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/comment/retrieve/not-an-id",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "comment",
+            "retrieve",
+            "not-an-id"
+          ]
+        },
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{janetToken}}",
+              "type": "string"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "20 Fractional review ID",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 400\", () => pm.response.to.have.status(400));",
+              "let b={}; try{b=pm.response.json();}catch(e){}",
+              "pm.test(\"Exact error message\", () => {pm.expect(b.success).to.eql(false);pm.expect(b.message).to.eql(\"Invalid review ID.\");});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/comment/retrieve/1.5",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "comment",
+            "retrieve",
+            "1.5"
+          ]
+        },
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{janetToken}}",
+              "type": "string"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "21 Out-of-range review ID",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 400\", () => pm.response.to.have.status(400));",
+              "let b={}; try{b=pm.response.json();}catch(e){}",
+              "pm.test(\"Exact error message\", () => {pm.expect(b.success).to.eql(false);pm.expect(b.message).to.eql(\"Invalid review ID.\");});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/comment/retrieve/2147483648",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "comment",
+            "retrieve",
+            "2147483648"
+          ]
+        },
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{janetToken}}",
+              "type": "string"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "22 Missing JWT",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 401\", () => pm.response.to.have.status(401));",
+              "let b={}; try{b=pm.response.json();}catch(e){}",
+              "pm.test(\"Exact error message\", () => {pm.expect(b.success).to.eql(false);pm.expect(b.message).to.eql(\"Access denied. No token provided.\");});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/comment/retrieve/{{mainReviewId}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "comment",
+            "retrieve",
+            "{{mainReviewId}}"
+          ]
+        },
+        "auth": {
+          "type": "noauth"
+        }
+      }
+    },
+    {
+      "name": "23 Invalid JWT",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 403\", () => pm.response.to.have.status(403));",
+              "let b={}; try{b=pm.response.json();}catch(e){}",
+              "pm.test(\"Exact error message\", () => {pm.expect(b.success).to.eql(false);pm.expect(b.message).to.eql(\"Invalid or expired token.\");});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/comment/retrieve/{{mainReviewId}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "comment",
+            "retrieve",
+            "{{mainReviewId}}"
+          ]
+        },
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "invalid.jwt.token",
+              "type": "string"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "24 Query memberId cannot impersonate Mike",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "let b={};try{b=pm.response.json();}catch(e){}",
+              "pm.test(\"Query memberId does not change Janet's permissions\", () => {pm.expect(b.success).to.eql(true);pm.expect(b.comments).to.eql(JSON.parse(pm.collectionVariables.get(\"janetSnapshot\")));});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/comment/retrieve/{{mainReviewId}}?memberId=4",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "comment",
+            "retrieve",
+            "{{mainReviewId}}"
+          ],
+          "query": [
+            {
+              "key": "memberId",
+              "value": "4"
+            }
+          ]
+        },
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{janetToken}}",
+              "type": "string"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "25 Final retrieval did not modify discussion",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "let b={};try{b=pm.response.json();}catch(e){}",
+              "pm.test(\"Comments and timestamps unchanged\", () => {pm.expect(b.success).to.eql(true);pm.expect(b.comments).to.eql(JSON.parse(pm.collectionVariables.get(\"janetSnapshot\")));});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/comment/retrieve/{{mainReviewId}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "comment",
+            "retrieve",
+            "{{mainReviewId}}"
+          ]
+        },
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{janetToken}}",
+              "type": "string"
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:3000"
+    },
+    {
+      "key": "janetUsername",
+      "value": ""
+    },
+    {
+      "key": "janetPassword",
+      "value": ""
+    },
+    {
+      "key": "mikeUsername",
+      "value": ""
+    },
+    {
+      "key": "mikePassword",
+      "value": ""
+    },
+    {
+      "key": "sarahUsername",
+      "value": ""
+    },
+    {
+      "key": "sarahPassword",
+      "value": ""
+    },
+    {
+      "key": "janetToken",
+      "value": ""
+    },
+    {
+      "key": "mikeToken",
+      "value": ""
+    },
+    {
+      "key": "sarahToken",
+      "value": ""
+    },
+    {
+      "key": "loginBody",
+      "value": ""
+    },
+    {
+      "key": "mainReviewId",
+      "value": ""
+    },
+    {
+      "key": "otherReviewId",
+      "value": ""
+    },
+    {
+      "key": "emptyReviewId",
+      "value": ""
+    },
+    {
+      "key": "mikeTopId",
+      "value": ""
+    },
+    {
+      "key": "janetReplyId",
+      "value": ""
+    },
+    {
+      "key": "sarahNestedId",
+      "value": ""
+    },
+    {
+      "key": "mikeOwnReplyId",
+      "value": ""
+    },
+    {
+      "key": "sarahOtherId",
+      "value": ""
+    },
+    {
+      "key": "janetSnapshot",
+      "value": ""
+    }
+  ]
+}
