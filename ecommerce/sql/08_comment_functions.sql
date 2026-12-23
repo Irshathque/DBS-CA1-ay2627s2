@@ -78,3 +78,57 @@ BEGIN
     RETURN v_comment_id;
 END;
 $$ LANGUAGE PLPGSQL;
+
+-- Returns a flat list; parent_comment_id lets the page display every reply level.
+-- Deleted parents remain in the list, but their original text is never returned.
+CREATE OR REPLACE FUNCTION public.get_comments (
+    p_member_id INTEGER,
+    p_review_id INTEGER
+) RETURNS TABLE (
+    comment_id INTEGER,
+    review_id INTEGER,
+    member_id INTEGER,
+    username CHARACTER VARYING(50),
+    parent_comment_id INTEGER,
+    comment_text TEXT,
+    created_at TIMESTAMP WITHOUT TIME ZONE,
+    is_deleted BOOLEAN,
+    deleted_at TIMESTAMP WITHOUT TIME ZONE,
+    can_reply BOOLEAN,
+    can_delete BOOLEAN
+) AS $$
+DECLARE
+    v_review_author_id INTEGER;
+BEGIN
+    IF p_member_id IS NULL OR NOT EXISTS (
+        SELECT 1 FROM public.member AS m WHERE m.id = p_member_id
+    ) THEN
+        RAISE EXCEPTION 'Your account could not be found. Please log in again.';
+    END IF;
+
+    IF p_review_id IS NULL THEN
+        RAISE EXCEPTION 'Please select a review to view comments.';
+    END IF;
+
+    SELECT r.member_id INTO v_review_author_id
+    FROM public.review AS r
+    WHERE r.id = p_review_id;
+
+    IF NOT FOUND THEN
+        RAISE EXCEPTION 'The selected review does not exist.';
+    END IF;
+
+    RETURN QUERY
+    SELECT c.id, c.review_id, c.member_id, m.username,
+        c.parent_comment_id,
+        CASE WHEN c.is_deleted THEN NULL::TEXT ELSE c.comment_text END,
+        c.created_at, c.is_deleted, c.deleted_at,
+        (NOT c.is_deleted AND
+            (p_member_id <> v_review_author_id OR c.member_id <> p_member_id)),
+        (NOT c.is_deleted AND c.member_id = p_member_id)
+    FROM public.comment AS c
+    JOIN public.member AS m ON m.id = c.member_id
+    WHERE c.review_id = p_review_id
+    ORDER BY c.created_at, c.id;
+END;
+$$ LANGUAGE PLPGSQL;
