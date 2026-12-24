@@ -33,3 +33,10 @@ module.exports.deleteReview = function deleteReview(memberId, reviewId) {
     return result.rows[0].reviewId;
   });
 };
+
+module.exports.getProductReviews = function getProductReviews(memberId, productId) {
+  return query("SELECT * FROM public.get_product_reviews($1, $2)", [memberId, productId])
+    .then(function (result) {
+      return result.rows;
+    });
+};

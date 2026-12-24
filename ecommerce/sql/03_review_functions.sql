@@ -219,3 +219,48 @@ BEGIN
     RETURN v_review_id;
 END;
 $$ LANGUAGE PLPGSQL;
+
+-- Returns all reviews for a product, including their authors and whether the requesting member may add a top-level comment to each review.
+CREATE OR REPLACE FUNCTION public.get_product_reviews (
+    p_member_id INTEGER,
+    p_product_id INTEGER
+) RETURNS TABLE (
+    review_id INTEGER,
+    member_id INTEGER,
+    username CHARACTER VARYING(50),
+    product_id INTEGER,
+    product_name CHARACTER VARYING(255),
+    rating SMALLINT,
+    review_text TEXT,
+    created_at TIMESTAMP WITHOUT TIME ZONE,
+    updated_at TIMESTAMP WITHOUT TIME ZONE,
+    can_comment BOOLEAN
+) AS $$
+BEGIN
+    IF p_member_id IS NULL OR NOT EXISTS (
+        SELECT 1 FROM public.member AS m WHERE m.id = p_member_id
+    ) THEN
+        RAISE EXCEPTION 'Your account could not be found. Please log in again.';
+    END IF;
+
+    IF p_product_id IS NULL THEN
+        RAISE EXCEPTION 'Please select a product.';
+    END IF;
+
+    IF NOT EXISTS (
+        SELECT 1 FROM public.product AS p WHERE p.id = p_product_id
+    ) THEN
+        RAISE EXCEPTION 'The selected product does not exist.';
+    END IF;
+
+    RETURN QUERY
+    SELECT r.id, r.member_id, m.username, r.product_id, p.name,
+        r.rating, r.review_text, r.created_at, r.updated_at,
+        (r.member_id <> p_member_id)
+    FROM public.review AS r
+    JOIN public.member AS m ON m.id = r.member_id
+    JOIN public.product AS p ON p.id = r.product_id
+    WHERE r.product_id = p_product_id
+    ORDER BY r.updated_at DESC, r.id DESC;
+END;
+$$ LANGUAGE PLPGSQL;

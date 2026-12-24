@@ -1,0 +1,1166 @@
+{
+  "info": {
+    "_postman_id": "ed79647e-1186-43cc-a835-fc927ac643e6",
+    "name": "Retrieve Product Reviews",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "Uses unused seeded completed-purchase pairs Emily/product 10, Ryan/product 10 and Emily/product 9. Product 13 is empty; John has no purchase for product 10. Creates three exact marked reviews; cleanup is manual via cleanup-retrieve-product-reviews-postman.sql. Credentials come from ignored .env.api; the runner generates a signed expired token."
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:3000",
+      "type": "string"
+    },
+    {
+      "key": "emilyUsername",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "ryanUsername",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "username",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "ryanPassword",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "emilyPassword",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "password",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "emilyToken",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "ryanToken",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "johnToken",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "expiredToken",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "loginBody",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "emilyMainId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "ryanMainId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "emilyOtherId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "mainSnapshot",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "otherSnapshot",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "invalidToken",
+      "value": "invalid.jwt.token",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "01 Login - Emily",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json",
+            "type": "text"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/auth/login",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "auth",
+            "login"
+          ]
+        },
+        "auth": {
+          "type": "noauth"
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{{loginBody}}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.collectionVariables.unset(\"emilyToken\");",
+              "pm.variables.set(\"loginBody\",JSON.stringify({username:pm.variables.get(\"emilyUsername\"),password:pm.variables.get(\"emilyPassword\")}));"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "const b=pm.response.json();",
+              "pm.test(\"Authenticated as member 7\", () => {pm.expect(b.success).to.eql(true);pm.expect(b.member.id).to.eql(7);pm.expect(b.token).to.be.a(\"string\").and.not.empty;});",
+              "if(pm.response.code===200&&b.member&&b.member.id===7&&b.token)pm.collectionVariables.set(\"emilyToken\",b.token);else pm.execution.setNextRequest(null);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "02 Login - Ryan",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json",
+            "type": "text"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/auth/login",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "auth",
+            "login"
+          ]
+        },
+        "auth": {
+          "type": "noauth"
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{{loginBody}}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.collectionVariables.unset(\"ryanToken\");",
+              "pm.variables.set(\"loginBody\",JSON.stringify({username:pm.variables.get(\"ryanUsername\"),password:pm.variables.get(\"ryanPassword\")}));"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "const b=pm.response.json();",
+              "pm.test(\"Authenticated as member 8\", () => {pm.expect(b.success).to.eql(true);pm.expect(b.member.id).to.eql(8);pm.expect(b.token).to.be.a(\"string\").and.not.empty;});",
+              "if(pm.response.code===200&&b.member&&b.member.id===8&&b.token)pm.collectionVariables.set(\"ryanToken\",b.token);else pm.execution.setNextRequest(null);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "03 Login - John",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json",
+            "type": "text"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/auth/login",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "auth",
+            "login"
+          ]
+        },
+        "auth": {
+          "type": "noauth"
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{{loginBody}}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.collectionVariables.unset(\"johnToken\");",
+              "pm.variables.set(\"loginBody\",JSON.stringify({username:pm.variables.get(\"username\"),password:pm.variables.get(\"password\")}));"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "const b=pm.response.json();",
+              "pm.test(\"Authenticated as member 2\", () => {pm.expect(b.success).to.eql(true);pm.expect(b.member.id).to.eql(2);pm.expect(b.token).to.be.a(\"string\").and.not.empty;});",
+              "if(pm.response.code===200&&b.member&&b.member.id===2&&b.token)pm.collectionVariables.set(\"johnToken\",b.token);else pm.execution.setNextRequest(null);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "04 Check product 10 fixture is free",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{emilyToken}}",
+            "type": "text"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/review/retrieve/product/10",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "review",
+            "retrieve",
+            "product",
+            "10"
+          ]
+        },
+        "auth": {
+          "type": "noauth"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "const b=pm.response.json();",
+              "pm.test(\"Fixture product has no reviews\", () => {pm.expect(b.success).to.eql(true);pm.expect(b.reviews).to.be.an(\"array\").that.is.empty;});",
+              "if(pm.response.code!==200||!Array.isArray(b.reviews)||b.reviews.length!==0)pm.execution.setNextRequest(null);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "05 Check product 9 fixture is free",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{emilyToken}}",
+            "type": "text"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/review/retrieve/product/9",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "review",
+            "retrieve",
+            "product",
+            "9"
+          ]
+        },
+        "auth": {
+          "type": "noauth"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "const b=pm.response.json();",
+              "pm.test(\"Fixture product has no reviews\", () => {pm.expect(b.success).to.eql(true);pm.expect(b.reviews).to.be.an(\"array\").that.is.empty;});",
+              "if(pm.response.code!==200||!Array.isArray(b.reviews)||b.reviews.length!==0)pm.execution.setNextRequest(null);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "06 Create Emily product 10 review",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{emilyToken}}",
+            "type": "text"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json",
+            "type": "text"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/review/create",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "review",
+            "create"
+          ]
+        },
+        "auth": {
+          "type": "noauth"
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\"productId\":10,\"rating\":3,\"reviewText\":\"Postman CA1 retrieve-product-reviews Emily product 10 v1\"}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));",
+              "const b=pm.response.json();",
+              "pm.test(\"Review created\", () => {pm.expect(b.success).to.eql(true);pm.expect(b.reviewId).to.be.a(\"number\").above(0);});",
+              "if(pm.response.code===201&&Number.isInteger(b.reviewId))pm.collectionVariables.set(\"emilyMainId\",String(b.reviewId));else pm.execution.setNextRequest(null);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "07 Create Ryan product 10 review",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{ryanToken}}",
+            "type": "text"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json",
+            "type": "text"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/review/create",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "review",
+            "create"
+          ]
+        },
+        "auth": {
+          "type": "noauth"
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\"productId\":10,\"rating\":5,\"reviewText\":\"Postman CA1 retrieve-product-reviews Ryan product 10 v1\"}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));",
+              "const b=pm.response.json();",
+              "pm.test(\"Review created\", () => {pm.expect(b.success).to.eql(true);pm.expect(b.reviewId).to.be.a(\"number\").above(0);});",
+              "if(pm.response.code===201&&Number.isInteger(b.reviewId))pm.collectionVariables.set(\"ryanMainId\",String(b.reviewId));else pm.execution.setNextRequest(null);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "08 Create Emily product 9 review",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{emilyToken}}",
+            "type": "text"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json",
+            "type": "text"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/review/create",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "review",
+            "create"
+          ]
+        },
+        "auth": {
+          "type": "noauth"
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\"productId\":9,\"rating\":2,\"reviewText\":\"Postman CA1 retrieve-product-reviews Emily product 9 v1\"}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));",
+              "const b=pm.response.json();",
+              "pm.test(\"Review created\", () => {pm.expect(b.success).to.eql(true);pm.expect(b.reviewId).to.be.a(\"number\").above(0);});",
+              "if(pm.response.code===201&&Number.isInteger(b.reviewId))pm.collectionVariables.set(\"emilyOtherId\",String(b.reviewId));else pm.execution.setNextRequest(null);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "09 Retrieve product 10 as Emily",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{emilyToken}}",
+            "type": "text"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/review/retrieve/product/10",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "review",
+            "retrieve",
+            "product",
+            "10"
+          ]
+        },
+        "auth": {
+          "type": "noauth"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "const b=pm.response.json();",
+              "const expected=[{id:Number(pm.variables.get(\"emilyMainId\")),memberId:7,username:\"emilychua\",rating:3,text:\"Postman CA1 retrieve-product-reviews Emily product 10 v1\"},{id:Number(pm.variables.get(\"ryanMainId\")),memberId:8,username:\"ryanng\",rating:5,text:\"Postman CA1 retrieve-product-reviews Ryan product 10 v1\"}];",
+              "pm.test(\"Two reviews by different members\", () => {pm.expect(b.success).to.eql(true);pm.expect(b.reviews).to.be.an(\"array\").with.lengthOf(2);pm.expect(new Set(b.reviews.map(r=>r.memberId)).size).to.eql(2);});",
+              "pm.test(\"All review fields and values\", () => {for(const e of expected){const r=b.reviews.find(x=>x.reviewId===e.id);pm.expect(r).to.exist;pm.expect(Object.keys(r).sort()).to.eql([\"reviewId\",\"memberId\",\"username\",\"productId\",\"productName\",\"rating\",\"reviewText\",\"createdAt\",\"updatedAt\",\"canComment\"].sort());pm.expect(r.memberId).to.eql(e.memberId);pm.expect(r.username).to.eql(e.username);pm.expect(r.productId).to.eql(10);pm.expect(r.productName).to.eql(\"HydroMax Straw Bottle 700ml\");pm.expect(r.rating).to.eql(e.rating);pm.expect(r.reviewText).to.eql(e.text);pm.expect(Number.isInteger(r.reviewId)).to.eql(true);pm.expect(Number.isInteger(r.rating)).to.eql(true);pm.expect(typeof r.canComment).to.eql(\"boolean\");}});",
+              "pm.test(\"Valid creation and update timestamps\", () => {for(const r of b.reviews){pm.expect(r.createdAt).to.be.a(\"string\");pm.expect(r.updatedAt).to.be.a(\"string\");pm.expect(Number.isNaN(Date.parse(r.createdAt))).to.eql(false);pm.expect(Number.isNaN(Date.parse(r.updatedAt))).to.eql(false);}});",
+              "pm.test(\"Newest update first, review ID breaks ties\", () => {for(let i=1;i<b.reviews.length;i++){const a=b.reviews[i-1],z=b.reviews[i];pm.expect(Date.parse(a.updatedAt)>Date.parse(z.updatedAt)||(Date.parse(a.updatedAt)===Date.parse(z.updatedAt)&&a.reviewId>z.reviewId)).to.eql(true);}});",
+              "pm.test(\"Author cannot comment; other member can\", () => {pm.expect(b.reviews.find(r=>r.memberId===7).canComment).to.eql(false);pm.expect(b.reviews.find(r=>r.memberId===8).canComment).to.eql(true);});",
+              "if(pm.response.code===200&&b.reviews.length===2)pm.collectionVariables.set(\"mainSnapshot\",JSON.stringify(b.reviews.map(({canComment,...r})=>r)));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "10 Retrieve product 10 as Ryan",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{ryanToken}}",
+            "type": "text"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/review/retrieve/product/10",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "review",
+            "retrieve",
+            "product",
+            "10"
+          ]
+        },
+        "auth": {
+          "type": "noauth"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "const b=pm.response.json();",
+              "pm.test(\"Same records for Ryan\", () => pm.expect(JSON.stringify(b.reviews.map(({canComment,...r})=>r))).to.eql(pm.variables.get(\"mainSnapshot\")));",
+              "pm.test(\"Permissions change for Ryan\", () => {pm.expect(b.reviews.find(r=>r.memberId===8).canComment).to.eql(false);pm.expect(b.reviews.find(r=>r.memberId===7).canComment).to.eql(true);});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "11 Retrieve product 10 as non-purchaser John",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{johnToken}}",
+            "type": "text"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/review/retrieve/product/10",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "review",
+            "retrieve",
+            "product",
+            "10"
+          ]
+        },
+        "auth": {
+          "type": "noauth"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "const b=pm.response.json();",
+              "pm.test(\"No completed purchase required for retrieval\", () => {pm.expect(b.success).to.eql(true);pm.expect(b.reviews).to.have.lengthOf(2);pm.expect(JSON.stringify(b.reviews.map(({canComment,...r})=>r))).to.eql(pm.variables.get(\"mainSnapshot\"));});",
+              "pm.test(\"John may comment on both reviews\", () => pm.expect(b.reviews.every(r=>r.canComment===true)).to.eql(true));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "12 Unrelated product 9 excluded",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{johnToken}}",
+            "type": "text"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/review/retrieve/product/9",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "review",
+            "retrieve",
+            "product",
+            "9"
+          ]
+        },
+        "auth": {
+          "type": "noauth"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "const b=pm.response.json();",
+              "pm.test(\"Only Emily product 9 review returned\", () => {pm.expect(b.success).to.eql(true);pm.expect(b.reviews).to.have.lengthOf(1);const r=b.reviews[0];pm.expect(r.reviewId).to.eql(Number(pm.variables.get(\"emilyOtherId\")));pm.expect(r.productId).to.eql(9);pm.expect(r.productName).to.eql(\"HydroMax Flask 250ml\");pm.expect(r.username).to.eql(\"emilychua\");pm.expect(r.rating).to.eql(2);pm.expect(r.canComment).to.eql(true);});",
+              "if(pm.response.code===200&&b.reviews.length===1)pm.collectionVariables.set(\"otherSnapshot\",JSON.stringify(b.reviews.map(({canComment,...r})=>r)));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "13 Product 13 with no reviews",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{johnToken}}",
+            "type": "text"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/review/retrieve/product/13",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "review",
+            "retrieve",
+            "product",
+            "13"
+          ]
+        },
+        "auth": {
+          "type": "noauth"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "const b=pm.response.json();",
+              "pm.test(\"Empty reviews array\", () => {pm.expect(b.success).to.eql(true);pm.expect(b.reviews).to.be.an(\"array\").that.is.empty;});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "14 Member ID impersonation ignored",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{emilyToken}}",
+            "type": "text"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/review/retrieve/product/10?memberId=8",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "review",
+            "retrieve",
+            "product",
+            "10"
+          ]
+        },
+        "auth": {
+          "type": "noauth"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "const b=pm.response.json();",
+              "pm.test(\"JWT member controls permissions\", () => {pm.expect(JSON.stringify(b.reviews.map(({canComment,...r})=>r))).to.eql(pm.variables.get(\"mainSnapshot\"));pm.expect(b.reviews.find(r=>r.memberId===7).canComment).to.eql(false);pm.expect(b.reviews.find(r=>r.memberId===8).canComment).to.eql(true);});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "15 Nonexistent product",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{johnToken}}",
+            "type": "text"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/review/retrieve/product/999999",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "review",
+            "retrieve",
+            "product",
+            "999999"
+          ]
+        },
+        "auth": {
+          "type": "noauth"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 400\", () => pm.response.to.have.status(400));",
+              "const b=pm.response.json();",
+              "pm.test(\"Exact error message\", () => {pm.expect(b.success).to.eql(false);pm.expect(b.message).to.eql(\"The selected product does not exist.\");pm.expect(b).not.to.have.property(\"reviews\");});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "16 Malformed product ID",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{johnToken}}",
+            "type": "text"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/review/retrieve/product/abc",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "review",
+            "retrieve",
+            "product",
+            "abc"
+          ]
+        },
+        "auth": {
+          "type": "noauth"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 400\", () => pm.response.to.have.status(400));",
+              "const b=pm.response.json();",
+              "pm.test(\"Exact error message\", () => {pm.expect(b.success).to.eql(false);pm.expect(b.message).to.eql(\"Invalid product ID.\");pm.expect(b).not.to.have.property(\"reviews\");});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "17 Fractional product ID",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{johnToken}}",
+            "type": "text"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/review/retrieve/product/10.5",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "review",
+            "retrieve",
+            "product",
+            "10.5"
+          ]
+        },
+        "auth": {
+          "type": "noauth"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 400\", () => pm.response.to.have.status(400));",
+              "const b=pm.response.json();",
+              "pm.test(\"Exact error message\", () => {pm.expect(b.success).to.eql(false);pm.expect(b.message).to.eql(\"Invalid product ID.\");pm.expect(b).not.to.have.property(\"reviews\");});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "18 Out-of-range product ID",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{johnToken}}",
+            "type": "text"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/review/retrieve/product/2147483648",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "review",
+            "retrieve",
+            "product",
+            "2147483648"
+          ]
+        },
+        "auth": {
+          "type": "noauth"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 400\", () => pm.response.to.have.status(400));",
+              "const b=pm.response.json();",
+              "pm.test(\"Exact error message\", () => {pm.expect(b.success).to.eql(false);pm.expect(b.message).to.eql(\"Invalid product ID.\");pm.expect(b).not.to.have.property(\"reviews\");});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "19 Missing JWT",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/review/retrieve/product/10",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "review",
+            "retrieve",
+            "product",
+            "10"
+          ]
+        },
+        "auth": {
+          "type": "noauth"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 401\", () => pm.response.to.have.status(401));",
+              "const b=pm.response.json();",
+              "pm.test(\"Exact error message\", () => {pm.expect(b.success).to.eql(false);pm.expect(b.message).to.eql(\"Access denied. No token provided.\");pm.expect(b).not.to.have.property(\"reviews\");});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "20 Invalid JWT",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{invalidToken}}",
+            "type": "text"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/review/retrieve/product/10",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "review",
+            "retrieve",
+            "product",
+            "10"
+          ]
+        },
+        "auth": {
+          "type": "noauth"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 403\", () => pm.response.to.have.status(403));",
+              "const b=pm.response.json();",
+              "pm.test(\"Exact error message\", () => {pm.expect(b.success).to.eql(false);pm.expect(b.message).to.eql(\"Invalid or expired token.\");pm.expect(b).not.to.have.property(\"reviews\");});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "21 Expired JWT",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{expiredToken}}",
+            "type": "text"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/review/retrieve/product/10",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "review",
+            "retrieve",
+            "product",
+            "10"
+          ]
+        },
+        "auth": {
+          "type": "noauth"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 403\", () => pm.response.to.have.status(403));",
+              "const b=pm.response.json();",
+              "pm.test(\"Exact error message\", () => {pm.expect(b.success).to.eql(false);pm.expect(b.message).to.eql(\"Invalid or expired token.\");pm.expect(b).not.to.have.property(\"reviews\");});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "22 Verify product 10 unchanged",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{johnToken}}",
+            "type": "text"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/review/retrieve/product/10",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "review",
+            "retrieve",
+            "product",
+            "10"
+          ]
+        },
+        "auth": {
+          "type": "noauth"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "const b=pm.response.json();",
+              "pm.test(\"Retrieval did not change product 10 reviews\", () => pm.expect(JSON.stringify(b.reviews.map(({canComment,...r})=>r))).to.eql(pm.variables.get(\"mainSnapshot\")));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "23 Verify product 9 unchanged",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{johnToken}}",
+            "type": "text"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/review/retrieve/product/9",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "review",
+            "retrieve",
+            "product",
+            "9"
+          ]
+        },
+        "auth": {
+          "type": "noauth"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "const b=pm.response.json();",
+              "pm.test(\"Retrieval did not change unrelated review\", () => pm.expect(JSON.stringify(b.reviews.map(({canComment,...r})=>r))).to.eql(pm.variables.get(\"otherSnapshot\")));"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}
