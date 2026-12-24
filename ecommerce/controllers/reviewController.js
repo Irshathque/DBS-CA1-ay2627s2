@@ -93,3 +93,26 @@ module.exports.deleteReview = function (req, res) {
       return res.status(500).json({ success: false, message: "Server error." });
     });
 };
+
+module.exports.getProductReviews = function (req, res) {
+  const memberId = req.user.id;
+  const productId = req.params.productId;
+
+  return reviewModel
+    .getProductReviews(memberId, productId)
+    .then(function (reviews) {
+      return res.status(200).json({ success: true, reviews });
+    })
+    .catch(function (err) {
+      if (err.code === "P0001") {
+        return res.status(400).json({ success: false, message: err.message });
+      }
+
+      if (err.code === "22P02" || err.code === "22003") {
+        return res.status(400).json({ success: false, message: "Invalid product ID." });
+      }
+
+      console.error(err);
+      return res.status(500).json({ success: false, message: "Server error." });
+    });
+};
