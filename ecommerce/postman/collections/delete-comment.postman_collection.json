@@ -1,0 +1,2032 @@
+{
+  "info": {
+    "_postman_id": "c10df132-8c1f-4e5b-a617-7578c915da1a",
+    "name": "Delete Comment",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "Uses John's independent completed purchase of product 11. Creates a marked nested discussion, tests owner-only soft deletion and cascade removal, and leaves interrupted fixtures for guarded manual cleanup."
+  },
+  "item": [
+    {
+      "name": "01 Login - Johnsmith",
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.collectionVariables.unset(\"johnToken\");",
+              "pm.variables.set(\"loginBody\",JSON.stringify({username:pm.variables.get(\"username\"),password:pm.variables.get(\"password\")||\"\"}));"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\",()=>pm.response.to.have.status(200));",
+              "let b={};try{b=pm.response.json();}catch(e){}",
+              "pm.test(\"Authenticated as member 2\",()=>{pm.expect(b.success).to.eql(true);pm.expect(b.member.id).to.eql(2);pm.expect(b.token).to.be.a(\"string\").and.not.empty;});",
+              "if(pm.response.code===200&&b.member&&b.member.id===2&&typeof b.token===\"string\")pm.collectionVariables.set(\"johnToken\",b.token);else pm.execution.setNextRequest(null);"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json",
+            "type": "text"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/auth/login",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "auth",
+            "login"
+          ]
+        },
+        "auth": {
+          "type": "noauth"
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{{loginBody}}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "02 Login - Mikewong",
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.collectionVariables.unset(\"mikeToken\");",
+              "pm.variables.set(\"loginBody\",JSON.stringify({username:pm.variables.get(\"mikeUsername\"),password:pm.variables.get(\"mikePassword\")||\"\"}));"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\",()=>pm.response.to.have.status(200));",
+              "let b={};try{b=pm.response.json();}catch(e){}",
+              "pm.test(\"Authenticated as member 4\",()=>{pm.expect(b.success).to.eql(true);pm.expect(b.member.id).to.eql(4);pm.expect(b.token).to.be.a(\"string\").and.not.empty;});",
+              "if(pm.response.code===200&&b.member&&b.member.id===4&&typeof b.token===\"string\")pm.collectionVariables.set(\"mikeToken\",b.token);else pm.execution.setNextRequest(null);"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json",
+            "type": "text"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/auth/login",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "auth",
+            "login"
+          ]
+        },
+        "auth": {
+          "type": "noauth"
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{{loginBody}}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "03 Login - Janetaylor",
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.collectionVariables.unset(\"janetToken\");",
+              "pm.variables.set(\"loginBody\",JSON.stringify({username:pm.variables.get(\"janetUsername\"),password:pm.variables.get(\"janetPassword\")||\"\"}));"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\",()=>pm.response.to.have.status(200));",
+              "let b={};try{b=pm.response.json();}catch(e){}",
+              "pm.test(\"Authenticated as member 3\",()=>{pm.expect(b.success).to.eql(true);pm.expect(b.member.id).to.eql(3);pm.expect(b.token).to.be.a(\"string\").and.not.empty;});",
+              "if(pm.response.code===200&&b.member&&b.member.id===3&&typeof b.token===\"string\")pm.collectionVariables.set(\"janetToken\",b.token);else pm.execution.setNextRequest(null);"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json",
+            "type": "text"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/auth/login",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "auth",
+            "login"
+          ]
+        },
+        "auth": {
+          "type": "noauth"
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{{loginBody}}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "04 Login - Sarahlee",
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.collectionVariables.unset(\"sarahToken\");",
+              "pm.variables.set(\"loginBody\",JSON.stringify({username:pm.variables.get(\"sarahUsername\"),password:pm.variables.get(\"sarahPassword\")||\"\"}));"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\",()=>pm.response.to.have.status(200));",
+              "let b={};try{b=pm.response.json();}catch(e){}",
+              "pm.test(\"Authenticated as member 5\",()=>{pm.expect(b.success).to.eql(true);pm.expect(b.member.id).to.eql(5);pm.expect(b.token).to.be.a(\"string\").and.not.empty;});",
+              "if(pm.response.code===200&&b.member&&b.member.id===5&&typeof b.token===\"string\")pm.collectionVariables.set(\"sarahToken\",b.token);else pm.execution.setNextRequest(null);"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json",
+            "type": "text"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/auth/login",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "auth",
+            "login"
+          ]
+        },
+        "auth": {
+          "type": "noauth"
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{{loginBody}}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "05 Check John product 11 fixture is free",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\",()=>pm.response.to.have.status(200));",
+              "let b={};try{b=pm.response.json();}catch(e){}",
+              "pm.test(\"Product 11 is free\",()=>{pm.expect(b.success).to.eql(true);pm.expect(b.reviews).to.be.an(\"array\");pm.expect(b.reviews.some(r=>r.productId===11)).to.eql(false);});",
+              "if(pm.response.code===200&&Array.isArray(b.reviews)&&!b.reviews.some(r=>r.productId===11))pm.collectionVariables.set(\"johnBaseline\",JSON.stringify(b.reviews));else pm.execution.setNextRequest(null);"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/review/retrieve/all",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "review",
+            "retrieve",
+            "all"
+          ]
+        },
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{johnToken}}",
+              "type": "string"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "06 Create John product 11 review",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 201\",()=>pm.response.to.have.status(201));",
+              "let b={};try{b=pm.response.json();}catch(e){}",
+              "pm.test(\"Created reviewId returned\",()=>{pm.expect(b.success).to.eql(true);pm.expect(Number.isInteger(b.reviewId)&&b.reviewId>0).to.eql(true);});",
+              "if(pm.response.code===201&&b.success===true&&Number.isInteger(b.reviewId))pm.collectionVariables.set(\"reviewId\",String(b.reviewId));else pm.execution.setNextRequest(null);"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json",
+            "type": "text"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/review/create",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "review",
+            "create"
+          ]
+        },
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{johnToken}}",
+              "type": "string"
+            }
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\"productId\":11,\"rating\":4,\"reviewText\":\"Postman CA1 delete-comment John product 11 v1\"}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "07 Mike creates top-level comment",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 201\",()=>pm.response.to.have.status(201));",
+              "let b={};try{b=pm.response.json();}catch(e){}",
+              "pm.test(\"Created commentId returned\",()=>{pm.expect(b.success).to.eql(true);pm.expect(Number.isInteger(b.commentId)&&b.commentId>0).to.eql(true);});",
+              "if(pm.response.code===201&&b.success===true&&Number.isInteger(b.commentId))pm.collectionVariables.set(\"topId\",String(b.commentId));else pm.execution.setNextRequest(null);"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json",
+            "type": "text"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/comment/create",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "comment",
+            "create"
+          ]
+        },
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{mikeToken}}",
+              "type": "string"
+            }
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\"reviewId\":{{reviewId}},\"commentText\":\"Postman CA1 delete-comment Mike top v1\"}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "08 Janet replies to Mike",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 201\",()=>pm.response.to.have.status(201));",
+              "let b={};try{b=pm.response.json();}catch(e){}",
+              "pm.test(\"Created commentId returned\",()=>{pm.expect(b.success).to.eql(true);pm.expect(Number.isInteger(b.commentId)&&b.commentId>0).to.eql(true);});",
+              "if(pm.response.code===201&&b.success===true&&Number.isInteger(b.commentId))pm.collectionVariables.set(\"replyId\",String(b.commentId));else pm.execution.setNextRequest(null);"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json",
+            "type": "text"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/comment/create",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "comment",
+            "create"
+          ]
+        },
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{janetToken}}",
+              "type": "string"
+            }
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\"reviewId\":{{reviewId}},\"parentCommentId\":{{topId}},\"commentText\":\"Postman CA1 delete-comment Janet reply v1\"}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "09 Sarah creates nested reply",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 201\",()=>pm.response.to.have.status(201));",
+              "let b={};try{b=pm.response.json();}catch(e){}",
+              "pm.test(\"Created commentId returned\",()=>{pm.expect(b.success).to.eql(true);pm.expect(Number.isInteger(b.commentId)&&b.commentId>0).to.eql(true);});",
+              "if(pm.response.code===201&&b.success===true&&Number.isInteger(b.commentId))pm.collectionVariables.set(\"nestedId\",String(b.commentId));else pm.execution.setNextRequest(null);"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json",
+            "type": "text"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/comment/create",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "comment",
+            "create"
+          ]
+        },
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{sarahToken}}",
+              "type": "string"
+            }
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\"reviewId\":{{reviewId}},\"parentCommentId\":{{replyId}},\"commentText\":\"Postman CA1 delete-comment Sarah nested v1\"}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "10 Sarah creates unrelated comment",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 201\",()=>pm.response.to.have.status(201));",
+              "let b={};try{b=pm.response.json();}catch(e){}",
+              "pm.test(\"Created commentId returned\",()=>{pm.expect(b.success).to.eql(true);pm.expect(Number.isInteger(b.commentId)&&b.commentId>0).to.eql(true);});",
+              "if(pm.response.code===201&&b.success===true&&Number.isInteger(b.commentId))pm.collectionVariables.set(\"otherId\",String(b.commentId));else pm.execution.setNextRequest(null);"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json",
+            "type": "text"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/comment/create",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "comment",
+            "create"
+          ]
+        },
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{sarahToken}}",
+              "type": "string"
+            }
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\"reviewId\":{{reviewId}},\"commentText\":\"Postman CA1 delete-comment Sarah other v1\"}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "11 Capture initial discussion",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\",()=>pm.response.to.have.status(200));",
+              "let b={};try{b=pm.response.json();}catch(e){}",
+              "const v=pm.collectionVariables;const id=k=>Number(v.get(k));",
+              "const rows=b.comments||[];",
+              "pm.test(\"Four marked comments and linked replies\",()=>{pm.expect(b.success).to.eql(true);pm.expect(rows).to.be.an(\"array\").with.lengthOf(4);pm.expect(rows.map(r=>r.commentId)).to.eql([\"topId\",\"replyId\",\"nestedId\",\"otherId\"].map(id));pm.expect(rows.find(r=>r.commentId===id(\"replyId\")).parentCommentId).to.eql(id(\"topId\"));pm.expect(rows.find(r=>r.commentId===id(\"nestedId\")).parentCommentId).to.eql(id(\"replyId\"));});",
+              "pm.test(\"Initial comments are active and have valid timestamps\",()=>{for(const r of rows){pm.expect(r.isDeleted).to.eql(false);pm.expect(r.deletedAt).to.eql(null);pm.expect(r.createdAt).to.be.a(\"string\");pm.expect(Number.isNaN(Date.parse(r.createdAt))).to.eql(false);}});",
+              "if(pm.response.code===200&&rows.length===4)v.set(\"initialComments\",JSON.stringify(rows));else pm.execution.setNextRequest(null);"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/comment/retrieve/{{reviewId}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "comment",
+            "retrieve",
+            "{{reviewId}}"
+          ]
+        },
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{johnToken}}",
+              "type": "string"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "12 Mike cannot delete Janet reply",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 400\",()=>pm.response.to.have.status(400));",
+              "let b={};try{b=pm.response.json();}catch(e){}",
+              "pm.test(\"Exact error message\",()=>{pm.expect(b.success).to.eql(false);pm.expect(b.message).to.eql(\"You can only delete your own comments.\");});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/comment/delete/{{replyId}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "comment",
+            "delete",
+            "{{replyId}}"
+          ]
+        },
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{mikeToken}}",
+              "type": "string"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "13 Review author cannot delete Mike comment",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 400\",()=>pm.response.to.have.status(400));",
+              "let b={};try{b=pm.response.json();}catch(e){}",
+              "pm.test(\"Exact error message\",()=>{pm.expect(b.success).to.eql(false);pm.expect(b.message).to.eql(\"You can only delete your own comments.\");});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/comment/delete/{{topId}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "comment",
+            "delete",
+            "{{topId}}"
+          ]
+        },
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{johnToken}}",
+              "type": "string"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "14 Nonexistent comment ID",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 400\",()=>pm.response.to.have.status(400));",
+              "let b={};try{b=pm.response.json();}catch(e){}",
+              "pm.test(\"Exact error message\",()=>{pm.expect(b.success).to.eql(false);pm.expect(b.message).to.eql(\"The selected comment does not exist.\");});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/comment/delete/2147483647",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "comment",
+            "delete",
+            "2147483647"
+          ]
+        },
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{mikeToken}}",
+              "type": "string"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "15 Malformed comment ID",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 400\",()=>pm.response.to.have.status(400));",
+              "let b={};try{b=pm.response.json();}catch(e){}",
+              "pm.test(\"Exact error message\",()=>{pm.expect(b.success).to.eql(false);pm.expect(b.message).to.eql(\"Invalid comment ID.\");});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/comment/delete/not-an-id",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "comment",
+            "delete",
+            "not-an-id"
+          ]
+        },
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{mikeToken}}",
+              "type": "string"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "16 Fractional comment ID",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 400\",()=>pm.response.to.have.status(400));",
+              "let b={};try{b=pm.response.json();}catch(e){}",
+              "pm.test(\"Exact error message\",()=>{pm.expect(b.success).to.eql(false);pm.expect(b.message).to.eql(\"Invalid comment ID.\");});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/comment/delete/1.5",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "comment",
+            "delete",
+            "1.5"
+          ]
+        },
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{mikeToken}}",
+              "type": "string"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "17 Out-of-range comment ID",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 400\",()=>pm.response.to.have.status(400));",
+              "let b={};try{b=pm.response.json();}catch(e){}",
+              "pm.test(\"Exact error message\",()=>{pm.expect(b.success).to.eql(false);pm.expect(b.message).to.eql(\"Invalid comment ID.\");});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/comment/delete/2147483648",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "comment",
+            "delete",
+            "2147483648"
+          ]
+        },
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{mikeToken}}",
+              "type": "string"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "18 Missing JWT",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 401\",()=>pm.response.to.have.status(401));",
+              "let b={};try{b=pm.response.json();}catch(e){}",
+              "pm.test(\"Exact error message\",()=>{pm.expect(b.success).to.eql(false);pm.expect(b.message).to.eql(\"Access denied. No token provided.\");});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/comment/delete/{{topId}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "comment",
+            "delete",
+            "{{topId}}"
+          ]
+        },
+        "auth": {
+          "type": "noauth"
+        }
+      }
+    },
+    {
+      "name": "19 Invalid JWT",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 403\",()=>pm.response.to.have.status(403));",
+              "let b={};try{b=pm.response.json();}catch(e){}",
+              "pm.test(\"Exact error message\",()=>{pm.expect(b.success).to.eql(false);pm.expect(b.message).to.eql(\"Invalid or expired token.\");});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/comment/delete/{{topId}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "comment",
+            "delete",
+            "{{topId}}"
+          ]
+        },
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "invalid.jwt.token",
+              "type": "string"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "20 Body memberId cannot impersonate Mike",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 400\",()=>pm.response.to.have.status(400));",
+              "let b={};try{b=pm.response.json();}catch(e){}",
+              "pm.test(\"Exact error message\",()=>{pm.expect(b.success).to.eql(false);pm.expect(b.message).to.eql(\"You can only delete your own comments.\");});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "DELETE",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json",
+            "type": "text"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/comment/delete/{{topId}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "comment",
+            "delete",
+            "{{topId}}"
+          ]
+        },
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{johnToken}}",
+              "type": "string"
+            }
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\"memberId\":4}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "21 Query memberId cannot impersonate Mike",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 400\",()=>pm.response.to.have.status(400));",
+              "let b={};try{b=pm.response.json();}catch(e){}",
+              "pm.test(\"Exact error message\",()=>{pm.expect(b.success).to.eql(false);pm.expect(b.message).to.eql(\"You can only delete your own comments.\");});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/comment/delete/{{topId}}?memberId=4",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "comment",
+            "delete",
+            "{{topId}}"
+          ]
+        },
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{johnToken}}",
+              "type": "string"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "22 Rejected deletions changed nothing",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\",()=>pm.response.to.have.status(200));",
+              "let b={};try{b=pm.response.json();}catch(e){}",
+              "pm.test(\"Discussion equals initial snapshot\",()=>{pm.expect(b.success).to.eql(true);pm.expect(b.comments).to.eql(JSON.parse(pm.collectionVariables.get(\"initialComments\")));});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/comment/retrieve/{{reviewId}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "comment",
+            "retrieve",
+            "{{reviewId}}"
+          ]
+        },
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{johnToken}}",
+              "type": "string"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "23 Mike soft-deletes owned top-level comment",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\",()=>pm.response.to.have.status(200));",
+              "let b={};try{b=pm.response.json();}catch(e){}",
+              "const v=pm.collectionVariables;const id=k=>Number(v.get(k));",
+              "pm.test(\"Success and deleted top comment ID\",()=>{pm.expect(b.success).to.eql(true);pm.expect(b.commentId).to.eql(id(\"topId\"));});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/comment/delete/{{topId}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "comment",
+            "delete",
+            "{{topId}}"
+          ]
+        },
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{mikeToken}}",
+              "type": "string"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "24 Retrieve deleted top and existing replies",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\",()=>pm.response.to.have.status(200));",
+              "let b={};try{b=pm.response.json();}catch(e){}",
+              "const v=pm.collectionVariables;const id=k=>Number(v.get(k));",
+              "const rows=b.comments||[];const first=JSON.parse(v.get(\"initialComments\"));const top=rows.find(r=>r.commentId===id(\"topId\"));",
+              "pm.test(\"Deleted top has NULL text, timestamp and no permissions\",()=>{pm.expect(top).to.be.an(\"object\");pm.expect(top.commentText).to.eql(null);pm.expect(top.isDeleted).to.eql(true);pm.expect(top.deletedAt).to.be.a(\"string\");pm.expect(Number.isNaN(Date.parse(top.deletedAt))).to.eql(false);pm.expect(top.canReply).to.eql(false);pm.expect(top.canDelete).to.eql(false);pm.expect(top.createdAt).to.eql(first[0].createdAt);pm.expect(top.memberId).to.eql(4);});",
+              "pm.test(\"Replies and unrelated comment are unchanged\",()=>{for(const key of [\"replyId\",\"nestedId\",\"otherId\"]){const n=id(key);pm.expect(rows.find(r=>r.commentId===n)).to.eql(first.find(r=>r.commentId===n));}pm.expect(rows.find(r=>r.commentId===id(\"replyId\")).parentCommentId).to.eql(id(\"topId\"));pm.expect(rows.find(r=>r.commentId===id(\"nestedId\")).parentCommentId).to.eql(id(\"replyId\"));});",
+              "if(pm.response.code===200&&rows.length===4)v.set(\"afterTop\",JSON.stringify(rows));else pm.execution.setNextRequest(null);"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/comment/retrieve/{{reviewId}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "comment",
+            "retrieve",
+            "{{reviewId}}"
+          ]
+        },
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{johnToken}}",
+              "type": "string"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "25 Repeated top-level deletion rejected",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 400\",()=>pm.response.to.have.status(400));",
+              "let b={};try{b=pm.response.json();}catch(e){}",
+              "pm.test(\"Exact error message\",()=>{pm.expect(b.success).to.eql(false);pm.expect(b.message).to.eql(\"This comment has already been deleted.\");});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/comment/delete/{{topId}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "comment",
+            "delete",
+            "{{topId}}"
+          ]
+        },
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{mikeToken}}",
+              "type": "string"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "26 New reply to deleted comment rejected",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 400\",()=>pm.response.to.have.status(400));",
+              "let b={};try{b=pm.response.json();}catch(e){}",
+              "pm.test(\"Exact error message\",()=>{pm.expect(b.success).to.eql(false);pm.expect(b.message).to.eql(\"You cannot reply to a deleted comment.\");});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json",
+            "type": "text"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/comment/create",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "comment",
+            "create"
+          ]
+        },
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{sarahToken}}",
+              "type": "string"
+            }
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\"reviewId\":{{reviewId}},\"parentCommentId\":{{topId}},\"commentText\":\"Rejected reply to deleted top\"}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "27 Rejected requests after soft deletion changed nothing",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\",()=>pm.response.to.have.status(200));",
+              "let b={};try{b=pm.response.json();}catch(e){}",
+              "pm.test(\"Discussion equals post-deletion snapshot\",()=>{pm.expect(b.success).to.eql(true);pm.expect(b.comments).to.eql(JSON.parse(pm.collectionVariables.get(\"afterTop\")));});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/comment/retrieve/{{reviewId}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "comment",
+            "retrieve",
+            "{{reviewId}}"
+          ]
+        },
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{johnToken}}",
+              "type": "string"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "28 John replies to active descendant",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 201\",()=>pm.response.to.have.status(201));",
+              "let b={};try{b=pm.response.json();}catch(e){}",
+              "pm.test(\"Created descendant returned\",()=>{pm.expect(b.success).to.eql(true);pm.expect(Number.isInteger(b.commentId)).to.eql(true);});",
+              "if(pm.response.code===201&&b.success===true&&Number.isInteger(b.commentId))pm.collectionVariables.set(\"johnChildId\",String(b.commentId));else pm.execution.setNextRequest(null);"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json",
+            "type": "text"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/comment/create",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "comment",
+            "create"
+          ]
+        },
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{johnToken}}",
+              "type": "string"
+            }
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\"reviewId\":{{reviewId}},\"parentCommentId\":{{replyId}},\"commentText\":\"Postman CA1 delete-comment John descendant v1\"}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "29 Retrieve active descendant of deleted top",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\",()=>pm.response.to.have.status(200));",
+              "let b={};try{b=pm.response.json();}catch(e){}",
+              "const v=pm.collectionVariables;const id=k=>Number(v.get(k));",
+              "const rows=b.comments||[];const child=rows.find(r=>r.commentId===id(\"johnChildId\"));",
+              "pm.test(\"New reply is linked to active Janet reply\",()=>{pm.expect(rows.length).to.eql(5);pm.expect(child).to.be.an(\"object\");pm.expect(child.parentCommentId).to.eql(id(\"replyId\"));pm.expect(child.memberId).to.eql(2);pm.expect(child.isDeleted).to.eql(false);pm.expect(rows.find(r=>r.commentId===id(\"topId\")).isDeleted).to.eql(true);});",
+              "pm.test(\"Other comment remains unchanged\",()=>{const old=JSON.parse(v.get(\"initialComments\")).find(r=>r.commentId===id(\"otherId\"));pm.expect(rows.find(r=>r.commentId===id(\"otherId\"))).to.eql(old);});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/comment/retrieve/{{reviewId}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "comment",
+            "retrieve",
+            "{{reviewId}}"
+          ]
+        },
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{johnToken}}",
+              "type": "string"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "30 Janet soft-deletes owned reply",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\",()=>pm.response.to.have.status(200));",
+              "let b={};try{b=pm.response.json();}catch(e){}",
+              "const v=pm.collectionVariables;const id=k=>Number(v.get(k));",
+              "pm.test(\"Success and deleted reply ID\",()=>{pm.expect(b.success).to.eql(true);pm.expect(b.commentId).to.eql(id(\"replyId\"));});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/comment/delete/{{replyId}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "comment",
+            "delete",
+            "{{replyId}}"
+          ]
+        },
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{janetToken}}",
+              "type": "string"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "31 Retrieve deleted reply and nested descendants",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\",()=>pm.response.to.have.status(200));",
+              "let b={};try{b=pm.response.json();}catch(e){}",
+              "const v=pm.collectionVariables;const id=k=>Number(v.get(k));",
+              "const rows=b.comments||[];const old=JSON.parse(v.get(\"initialComments\"));const reply=rows.find(r=>r.commentId===id(\"replyId\"));",
+              "pm.test(\"Deleted reply has NULL text, timestamp and no permissions\",()=>{pm.expect(reply.commentText).to.eql(null);pm.expect(reply.isDeleted).to.eql(true);pm.expect(reply.deletedAt).to.be.a(\"string\");pm.expect(Number.isNaN(Date.parse(reply.deletedAt))).to.eql(false);pm.expect(reply.canReply).to.eql(false);pm.expect(reply.canDelete).to.eql(false);pm.expect(reply.parentCommentId).to.eql(id(\"topId\"));pm.expect(reply.createdAt).to.eql(old.find(r=>r.commentId===id(\"replyId\")).createdAt);});",
+              "pm.test(\"Both descendants and unrelated comment remain linked\",()=>{pm.expect(rows.find(r=>r.commentId===id(\"nestedId\")).parentCommentId).to.eql(id(\"replyId\"));pm.expect(rows.find(r=>r.commentId===id(\"johnChildId\")).parentCommentId).to.eql(id(\"replyId\"));pm.expect(rows.find(r=>r.commentId===id(\"otherId\"))).to.eql(old.find(r=>r.commentId===id(\"otherId\")));});",
+              "if(pm.response.code===200&&rows.length===5)v.set(\"afterReply\",JSON.stringify(rows));else pm.execution.setNextRequest(null);"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/comment/retrieve/{{reviewId}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "comment",
+            "retrieve",
+            "{{reviewId}}"
+          ]
+        },
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{johnToken}}",
+              "type": "string"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "32 Repeated reply deletion rejected",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 400\",()=>pm.response.to.have.status(400));",
+              "let b={};try{b=pm.response.json();}catch(e){}",
+              "pm.test(\"Exact error message\",()=>{pm.expect(b.success).to.eql(false);pm.expect(b.message).to.eql(\"This comment has already been deleted.\");});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/comment/delete/{{replyId}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "comment",
+            "delete",
+            "{{replyId}}"
+          ]
+        },
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{janetToken}}",
+              "type": "string"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "33 Mike cannot delete John's descendant",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 400\",()=>pm.response.to.have.status(400));",
+              "let b={};try{b=pm.response.json();}catch(e){}",
+              "pm.test(\"Exact error message\",()=>{pm.expect(b.success).to.eql(false);pm.expect(b.message).to.eql(\"You can only delete your own comments.\");});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/comment/delete/{{johnChildId}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "comment",
+            "delete",
+            "{{johnChildId}}"
+          ]
+        },
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{mikeToken}}",
+              "type": "string"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "34 Rejected requests leave five comments unchanged",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\",()=>pm.response.to.have.status(200));",
+              "let b={};try{b=pm.response.json();}catch(e){}",
+              "pm.test(\"Discussion equals final snapshot\",()=>{pm.expect(b.success).to.eql(true);pm.expect(b.comments).to.eql(JSON.parse(pm.collectionVariables.get(\"afterReply\")));});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/comment/retrieve/{{reviewId}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "comment",
+            "retrieve",
+            "{{reviewId}}"
+          ]
+        },
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{johnToken}}",
+              "type": "string"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "35 Delete entire marked review",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\",()=>pm.response.to.have.status(200));",
+              "let b={};try{b=pm.response.json();}catch(e){}",
+              "pm.test(\"Marked review deleted\",()=>{pm.expect(b.success).to.eql(true);pm.expect(b.reviewId).to.eql(Number(pm.collectionVariables.get(\"reviewId\")));});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/review/delete/{{reviewId}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "review",
+            "delete",
+            "{{reviewId}}"
+          ]
+        },
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{johnToken}}",
+              "type": "string"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "36 John's other reviews remain unchanged",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\",()=>pm.response.to.have.status(200));",
+              "let b={};try{b=pm.response.json();}catch(e){}",
+              "pm.test(\"Marked review absent and baseline reviews unchanged\",()=>{pm.expect(b.success).to.eql(true);pm.expect(b.reviews).to.eql(JSON.parse(pm.collectionVariables.get(\"johnBaseline\")));pm.expect(b.reviews.some(r=>r.reviewId===Number(pm.collectionVariables.get(\"reviewId\")))).to.eql(false);});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/review/retrieve/all",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "review",
+            "retrieve",
+            "all"
+          ]
+        },
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{johnToken}}",
+              "type": "string"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "37 Deleted review cannot return comments",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 400\",()=>pm.response.to.have.status(400));",
+              "let b={};try{b=pm.response.json();}catch(e){}",
+              "pm.test(\"Exact error message\",()=>{pm.expect(b.success).to.eql(false);pm.expect(b.message).to.eql(\"The selected review does not exist.\");});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/comment/retrieve/{{reviewId}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "comment",
+            "retrieve",
+            "{{reviewId}}"
+          ]
+        },
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{johnToken}}",
+              "type": "string"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "38 Former soft-deleted top is permanently gone",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 400\",()=>pm.response.to.have.status(400));",
+              "let b={};try{b=pm.response.json();}catch(e){}",
+              "pm.test(\"Exact error message\",()=>{pm.expect(b.success).to.eql(false);pm.expect(b.message).to.eql(\"The selected comment does not exist.\");});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/comment/delete/{{topId}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "comment",
+            "delete",
+            "{{topId}}"
+          ]
+        },
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{mikeToken}}",
+              "type": "string"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "39 Former active nested reply is permanently gone",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 400\",()=>pm.response.to.have.status(400));",
+              "let b={};try{b=pm.response.json();}catch(e){}",
+              "pm.test(\"Exact error message\",()=>{pm.expect(b.success).to.eql(false);pm.expect(b.message).to.eql(\"The selected comment does not exist.\");});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/comment/delete/{{nestedId}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "comment",
+            "delete",
+            "{{nestedId}}"
+          ]
+        },
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{sarahToken}}",
+              "type": "string"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "40 Former active descendant is permanently gone",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 400\",()=>pm.response.to.have.status(400));",
+              "let b={};try{b=pm.response.json();}catch(e){}",
+              "pm.test(\"Exact error message\",()=>{pm.expect(b.success).to.eql(false);pm.expect(b.message).to.eql(\"The selected comment does not exist.\");});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/comment/delete/{{johnChildId}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "comment",
+            "delete",
+            "{{johnChildId}}"
+          ]
+        },
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{johnToken}}",
+              "type": "string"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "41 Former unrelated same-review comment is gone",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 400\",()=>pm.response.to.have.status(400));",
+              "let b={};try{b=pm.response.json();}catch(e){}",
+              "pm.test(\"Exact error message\",()=>{pm.expect(b.success).to.eql(false);pm.expect(b.message).to.eql(\"The selected comment does not exist.\");});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/comment/delete/{{otherId}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "comment",
+            "delete",
+            "{{otherId}}"
+          ]
+        },
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{sarahToken}}",
+              "type": "string"
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:3000"
+    },
+    {
+      "key": "username",
+      "value": ""
+    },
+    {
+      "key": "password",
+      "value": ""
+    },
+    {
+      "key": "mikeUsername",
+      "value": ""
+    },
+    {
+      "key": "mikePassword",
+      "value": ""
+    },
+    {
+      "key": "janetUsername",
+      "value": ""
+    },
+    {
+      "key": "janetPassword",
+      "value": ""
+    },
+    {
+      "key": "sarahUsername",
+      "value": ""
+    },
+    {
+      "key": "sarahPassword",
+      "value": ""
+    },
+    {
+      "key": "johnToken",
+      "value": ""
+    },
+    {
+      "key": "mikeToken",
+      "value": ""
+    },
+    {
+      "key": "janetToken",
+      "value": ""
+    },
+    {
+      "key": "sarahToken",
+      "value": ""
+    },
+    {
+      "key": "loginBody",
+      "value": ""
+    },
+    {
+      "key": "johnBaseline",
+      "value": ""
+    },
+    {
+      "key": "reviewId",
+      "value": ""
+    },
+    {
+      "key": "topId",
+      "value": ""
+    },
+    {
+      "key": "replyId",
+      "value": ""
+    },
+    {
+      "key": "nestedId",
+      "value": ""
+    },
+    {
+      "key": "otherId",
+      "value": ""
+    },
+    {
+      "key": "johnChildId",
+      "value": ""
+    },
+    {
+      "key": "initialComments",
+      "value": ""
+    },
+    {
+      "key": "afterTop",
+      "value": ""
+    },
+    {
+      "key": "afterReply",
+      "value": ""
+    }
+  ]
+}

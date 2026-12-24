@@ -132,3 +132,73 @@ BEGIN
     ORDER BY c.created_at, c.id;
 END;
 $$ LANGUAGE PLPGSQL;
+
+-- Soft-deletes only the member's own comment; existing replies stay linked.
+CREATE OR REPLACE FUNCTION public.delete_comment (
+    p_member_id INTEGER,
+    p_comment_id INTEGER
+) RETURNS INTEGER AS $$
+DECLARE
+    v_review_id INTEGER;
+    v_owner_id INTEGER;
+    v_is_deleted BOOLEAN;
+    v_comment_id INTEGER;
+BEGIN
+    IF p_member_id IS NULL OR NOT EXISTS (
+        SELECT 1 FROM public.member AS m WHERE m.id = p_member_id
+    ) THEN
+        RAISE EXCEPTION 'Your account could not be found. Please log in again.';
+    END IF;
+
+    IF p_comment_id IS NULL THEN
+        RAISE EXCEPTION 'Please select a comment to delete.';
+    END IF;
+
+    -- Find the review without locking the comment, then lock in review-first order.
+    SELECT c.review_id INTO v_review_id
+    FROM public.comment AS c
+    WHERE c.id = p_comment_id;
+
+    IF NOT FOUND THEN
+        RAISE EXCEPTION 'The selected comment does not exist.';
+    END IF;
+
+    -- Keep the review in place while the comment is checked and updated.
+    PERFORM 1 FROM public.review AS r
+    WHERE r.id = v_review_id
+    FOR KEY SHARE;
+
+    IF NOT FOUND THEN
+        RAISE EXCEPTION 'The selected comment does not exist.';
+    END IF;
+
+    -- FOR UPDATE waits for a concurrent reply's parent check to finish.
+    SELECT c.member_id, c.is_deleted INTO v_owner_id, v_is_deleted
+    FROM public.comment AS c
+    WHERE c.id = p_comment_id AND c.review_id = v_review_id
+    FOR UPDATE;
+
+    IF NOT FOUND THEN
+        RAISE EXCEPTION 'The selected comment does not exist.';
+    END IF;
+
+    IF v_owner_id <> p_member_id THEN
+        RAISE EXCEPTION 'You can only delete your own comments.';
+    END IF;
+
+    IF v_is_deleted THEN
+        RAISE EXCEPTION 'This comment has already been deleted.';
+    END IF;
+
+    -- Clear the original text while retaining the row and every reply link.
+    UPDATE public.comment AS c
+    SET is_deleted = TRUE,
+        comment_text = NULL,
+        deleted_at = clock_timestamp()
+    WHERE c.id = p_comment_id AND c.review_id = v_review_id
+        AND c.member_id = p_member_id AND c.is_deleted = FALSE
+    RETURNING c.id INTO v_comment_id;
+
+    RETURN v_comment_id;
+END;
+$$ LANGUAGE PLPGSQL;
