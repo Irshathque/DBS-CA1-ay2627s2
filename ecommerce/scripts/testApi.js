@@ -1,6 +1,7 @@
 const fs = require("fs");
 const path = require("path");
 const newman = require("newman");
+const jwt = require("jsonwebtoken");
 
 require("dotenv").config({ path: path.join(__dirname, "..", ".env") });
 require("dotenv").config({ path: path.join(__dirname, "..", ".env.api") });
@@ -16,6 +17,10 @@ const credentialNames = {
   janetPassword: "API_JANET_PASSWORD",
   sarahUsername: "API_SARAH_USERNAME",
   sarahPassword: "API_SARAH_PASSWORD",
+  emilyUsername: "API_EMILY_USERNAME",
+  emilyPassword: "API_EMILY_PASSWORD",
+  ryanUsername: "API_RYAN_USERNAME",
+  ryanPassword: "API_RYAN_PASSWORD",
 };
 
 function getCollectionFiles() {
@@ -59,6 +64,10 @@ function getVariables(collection, baseUrl) {
     const value = process.env[environmentName];
     if (!value) throw new Error(`Set ${environmentName} in .env.api or the environment.`);
     variables.push({ key: variable, value });
+  }
+  if (names.has("expiredToken")) {
+    if (!process.env.JWT_SECRET) throw new Error("Set JWT_SECRET in .env to test expired tokens.");
+    variables.push({ key: "expiredToken", value: jwt.sign({ id: 2 }, process.env.JWT_SECRET, { expiresIn: -1 }) });
   }
   return variables;
 }
