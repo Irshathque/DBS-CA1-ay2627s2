@@ -24,8 +24,51 @@ document.addEventListener("DOMContentLoaded", async () => {
 // 2. Send a POST request to /api/comment/create
 // 3. Display a success or error message
 // =============================================================
-function createComment(reviewId) {
+async function createComment(event, reviewId, parentCommentId) {
   // TODO: Students to implement this function
+
+  event.preventDefault();
+  const form = event.currentTarget;
+  const submit = form.querySelector('button[type="submit"]');
+  if (submit.disabled) return;
+
+  const discussion = form.closest(".discussion-comments");
+  const commentText = form.querySelector("textarea").value;
+  const requestId = reviewRequestId;
+  const buttonText = submit.textContent;
+  submit.disabled = true;
+  submit.textContent = "Submitting...";
+  hideMessage();
+
+  try {
+    const response = await fetch("/api/comment/create", {
+      method: "POST",
+      headers: { ...getAuthHeaders(), "Content-Type": "application/json" },
+      body: JSON.stringify({ reviewId, commentText, parentCommentId }),
+    });
+    if (requestId !== reviewRequestId || !discussion.isConnected) return;
+    if (handleAuthError(response)) return;
+
+    const data = await response.json().catch(() => null);
+    if (requestId !== reviewRequestId || !discussion.isConnected) return;
+    if (!response.ok || data?.success !== true) {
+      showMessage(response.status >= 500
+        ? "Server error. Please try again later."
+        : data?.message || "Could not post your comment. Please try again.", "error");
+      return;
+    }
+
+    form.reset();
+    showMessage(parentCommentId === null ? "Comment posted successfully." : "Reply posted successfully.", "success");
+    loadComments(reviewId, discussion, requestId);
+  } catch (err) {
+    if (requestId === reviewRequestId && discussion.isConnected) {
+      showMessage("Could not reach the server. Please try again.", "error");
+    }
+  } finally {
+    submit.disabled = false;
+    submit.textContent = buttonText;
+  }
 }
 
 // =============================================================
@@ -312,33 +355,48 @@ function createProductReviewCard(review) {
   discussion.append(discussionTitle, loading, empty, error, commentList);
 
   if (review.canComment === true) {
-    const form = document.createElement("form");
-    form.className = "comment-form";
-    const label = document.createElement("label");
-    const inputId = `commentText-${review.reviewId}`;
-    label.htmlFor = inputId;
-    label.textContent = "Add a comment";
-    const textarea = document.createElement("textarea");
-    textarea.id = inputId;
-    textarea.placeholder = "Write a comment...";
-    textarea.disabled = true;
-    const actions = document.createElement("div");
-    actions.className = "comment-form-actions";
-    const submit = document.createElement("button");
-    submit.type = "submit";
-    submit.className = "discussion-btn discussion-btn-submit";
-    submit.textContent = "Submit Comment";
-    submit.disabled = true;
-    actions.appendChild(submit);
-    form.append(label, textarea, actions);
-    discussion.appendChild(form);
+    discussion.appendChild(createCommentForm(review.reviewId, null));
   }
 
   card.append(header, text, dates, discussion);
   return card;
 }
 
+function createCommentForm(reviewId, parentCommentId) {
+  const isReply = parentCommentId !== null;
+  const form = document.createElement("form");
+  form.className = isReply ? "comment-form hidden" : "comment-form";
+  const label = document.createElement("label");
+  const inputId = isReply ? `replyText-${parentCommentId}` : `commentText-${reviewId}`;
+  label.htmlFor = inputId;
+  label.textContent = isReply ? "Write a reply" : "Add a comment";
+  const textarea = document.createElement("textarea");
+  textarea.id = inputId;
+  textarea.placeholder = isReply ? "Write a reply..." : "Write a comment...";
+  const actions = document.createElement("div");
+  actions.className = "comment-form-actions";
+  const submit = document.createElement("button");
+  submit.type = "submit";
+  submit.className = "discussion-btn discussion-btn-submit";
+  submit.textContent = isReply ? "Submit Reply" : "Submit Comment";
+  const cancel = document.createElement("button");
+  cancel.type = "button";
+  cancel.className = "discussion-btn discussion-btn-cancel";
+  cancel.textContent = "Cancel";
+  cancel.addEventListener("click", () => {
+    if (submit.disabled) return;
+    form.reset();
+    if (isReply) form.classList.add("hidden");
+  });
+  actions.append(submit, cancel);
+  form.append(label, textarea, actions);
+  form.addEventListener("submit", (event) => createComment(event, reviewId, parentCommentId));
+  return form;
+}
+
 async function loadComments(reviewId, discussion, requestId) {
+  const loadId = String(Number(discussion.dataset.loadId || 0) + 1);
+  discussion.dataset.loadId = loadId;
   const [loading, empty, error] = discussion.querySelectorAll(".comments-state");
   const list = discussion.querySelector(".comment-list");
   loading.classList.remove("hidden");
@@ -349,11 +407,11 @@ async function loadComments(reviewId, discussion, requestId) {
     const response = await fetch(`/api/comment/retrieve/${encodeURIComponent(reviewId)}`, {
       headers: getAuthHeaders(),
     });
-    if (requestId !== reviewRequestId) return;
+    if (requestId !== reviewRequestId || discussion.dataset.loadId !== loadId) return;
     if (handleAuthError(response)) return;
 
     const data = await response.json().catch(() => null);
-    if (requestId !== reviewRequestId) return;
+    if (requestId !== reviewRequestId || discussion.dataset.loadId !== loadId) return;
     if (!response.ok || data?.success !== true || !Array.isArray(data.comments)) {
       error.textContent = response.status >= 500
         ? "Server error. Please try again later."
@@ -367,18 +425,18 @@ async function loadComments(reviewId, discussion, requestId) {
       return;
     }
 
-    renderComments(data.comments, list);
+    renderComments(data.comments, list, reviewId);
   } catch (err) {
-    if (requestId === reviewRequestId) {
+    if (requestId === reviewRequestId && discussion.dataset.loadId === loadId) {
       error.textContent = "Could not reach the server. Please try again.";
       error.classList.remove("hidden");
     }
   } finally {
-    if (requestId === reviewRequestId) loading.classList.add("hidden");
+    if (requestId === reviewRequestId && discussion.dataset.loadId === loadId) loading.classList.add("hidden");
   }
 }
 
-function renderComments(comments, list) {
+function renderComments(comments, list, reviewId) {
   const nodes = new Map();
 
   // Build all nodes first, so a reply can be linked even if its parent appears later.
@@ -410,7 +468,11 @@ function renderComments(comments, list) {
         reply.type = "button";
         reply.className = "discussion-btn discussion-btn-reply";
         reply.textContent = "Reply";
-        reply.disabled = true;
+        reply.addEventListener("click", () => {
+          const form = item.querySelector(".comment-form");
+          form.classList.remove("hidden");
+          form.querySelector("textarea").focus();
+        });
         actions.appendChild(reply);
       }
       if (comment.canDelete === true) {
@@ -422,6 +484,10 @@ function renderComments(comments, list) {
         actions.appendChild(remove);
       }
       item.appendChild(actions);
+    }
+
+    if (comment.canReply === true) {
+      item.appendChild(createCommentForm(reviewId, comment.commentId));
     }
 
     const children = document.createElement("div");
