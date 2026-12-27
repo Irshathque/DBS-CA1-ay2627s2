@@ -78,8 +78,45 @@ async function createComment(event, reviewId, parentCommentId) {
 // 2. Send a DELETE request to /api/comment/delete
 // 3. Display a success or error message
 // =============================================================
-function deleteComment(commentId) {
+async function deleteComment(commentId, reviewId, button) {
   // TODO: Students to implement this function
+  if (button.disabled || !window.confirm("Delete this comment? Its text will be removed, but existing replies will remain visible.")) {
+    return;
+  }
+
+  const discussion = button.closest(".discussion-comments");
+  const requestId = reviewRequestId;
+  button.disabled = true;
+  button.textContent = "Deleting...";
+  hideMessage();
+
+  try {
+    const response = await fetch(`/api/comment/delete/${encodeURIComponent(commentId)}`, {
+      method: "DELETE",
+      headers: getAuthHeaders(),
+    });
+    if (requestId !== reviewRequestId || !discussion.isConnected) return;
+    if (handleAuthError(response)) return;
+
+    const data = await response.json().catch(() => null);
+    if (requestId !== reviewRequestId || !discussion.isConnected) return;
+    if (!response.ok || data?.success !== true) {
+      showMessage(response.status >= 500
+        ? "Server error. Please try again later."
+        : data?.message || "Could not delete your comment. Please try again.", "error");
+      return;
+    }
+
+    showMessage("Comment deleted successfully.", "success");
+    loadComments(reviewId, discussion, requestId);
+  } catch (err) {
+    if (requestId === reviewRequestId && discussion.isConnected) {
+      showMessage("Could not reach the server. Please try again.", "error");
+    }
+  } finally {
+    button.disabled = false;
+    button.textContent = "Delete";
+  }
 }
 
 async function loadProducts() {
@@ -443,24 +480,27 @@ function renderComments(comments, list, reviewId) {
   comments.forEach((comment) => {
     const item = document.createElement("article");
     item.className = "comment-item";
-    const header = document.createElement("div");
-    header.className = "comment-header";
-    const author = document.createElement("strong");
-    author.className = "comment-author";
-    author.textContent = comment.username;
-    const date = document.createElement("span");
-    date.className = "comment-date";
-    date.textContent = formatProductReviewDate(comment.createdAt);
-    header.append(author, date);
+    if (!comment.isDeleted) {
+      const header = document.createElement("div");
+      header.className = "comment-header";
+      const author = document.createElement("strong");
+      author.className = "comment-author";
+      author.textContent = comment.username;
+      const date = document.createElement("span");
+      date.className = "comment-date";
+      date.textContent = formatProductReviewDate(comment.createdAt);
+      header.append(author, date);
+      item.appendChild(header);
+    }
 
     const text = document.createElement("p");
     text.className = comment.isDeleted ? "comment-deleted" : "comment-text";
     text.textContent = comment.isDeleted
       ? "This comment was deleted by its author."
       : comment.commentText;
-    item.append(header, text);
+    item.appendChild(text);
 
-    if (comment.canReply === true || comment.canDelete === true) {
+    if (!comment.isDeleted && (comment.canReply === true || comment.canDelete === true)) {
       const actions = document.createElement("div");
       actions.className = "comment-actions";
       if (comment.canReply === true) {
@@ -480,13 +520,13 @@ function renderComments(comments, list, reviewId) {
         remove.type = "button";
         remove.className = "discussion-btn discussion-btn-delete";
         remove.textContent = "Delete";
-        remove.disabled = true;
+        remove.addEventListener("click", () => deleteComment(comment.commentId, reviewId, remove));
         actions.appendChild(remove);
       }
       item.appendChild(actions);
     }
 
-    if (comment.canReply === true) {
+    if (!comment.isDeleted && comment.canReply === true) {
       item.appendChild(createCommentForm(reviewId, comment.commentId));
     }
 
