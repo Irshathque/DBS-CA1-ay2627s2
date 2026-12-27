@@ -24,51 +24,71 @@
   <!-- Main Content -->
   <main class="main-content">
 
-    <!-- Search & Filter Bar -->
-    <div class="filter-bar">
-      <input type="text" id="searchInput" placeholder="🔍  Search products..." class="search-input" oninput="filterProducts()"/>
-      <select id="categoryFilter" class="filter-select" onchange="filterProducts()">
-        <option value="">All Categories</option>
-        <option value="Classic Bottle">Classic Bottle</option>
-        <option value="Insulated Bottle">Insulated Bottle</option>
-        <option value="Sports Bottle">Sports Bottle</option>
-        <option value="Tumbler">Tumbler</option>
-        <option value="Kids Bottle">Kids Bottle</option>
-        <option value="Infuser Bottle">Infuser Bottle</option>
-        <option value="Flask">Flask</option>
-        <option value="Travel Bottle">Travel Bottle</option>
-        <option value="Filtered Bottle">Filtered Bottle</option>
-        <option value="Corporate Gift">Corporate Gift</option>
-        <option value="Premium Bottle">Premium Bottle</option>
-        <option value="Tea Bottle">Tea Bottle</option>
-        <option value="Eco Bottle">Eco Bottle</option>
-      </select>
-      <select id="sortFilter" class="filter-select" onchange="filterProducts()">
-        <option value="default">Sort By: Default</option>
-        <option value="price-asc">Price: Low to High</option>
-        <option value="price-desc">Price: High to Low</option>
-        <option value="name-asc">Name: A–Z</option>
-      </select>
-    </div>
+    <div id="message" class="message hidden" role="status" aria-live="polite"></div>
 
-    <!-- Stats Bar -->
-    <div class="stats-bar">
-      <span id="productCount">Loading products...</span>
-    </div>
+    <section id="productListing" aria-label="Products">
+      <!-- Search & Filter Bar -->
+      <div class="filter-bar">
+        <input type="text" id="searchInput" placeholder="🔍  Search products..." class="search-input" oninput="filterProducts()"/>
+        <select id="categoryFilter" class="filter-select" onchange="filterProducts()">
+          <option value="">All Categories</option>
+          <option value="Classic Bottle">Classic Bottle</option>
+          <option value="Insulated Bottle">Insulated Bottle</option>
+          <option value="Sports Bottle">Sports Bottle</option>
+          <option value="Tumbler">Tumbler</option>
+          <option value="Kids Bottle">Kids Bottle</option>
+          <option value="Infuser Bottle">Infuser Bottle</option>
+          <option value="Flask">Flask</option>
+          <option value="Travel Bottle">Travel Bottle</option>
+          <option value="Filtered Bottle">Filtered Bottle</option>
+          <option value="Corporate Gift">Corporate Gift</option>
+          <option value="Premium Bottle">Premium Bottle</option>
+          <option value="Tea Bottle">Tea Bottle</option>
+          <option value="Eco Bottle">Eco Bottle</option>
+        </select>
+        <select id="sortFilter" class="filter-select" onchange="filterProducts()">
+          <option value="default">Sort By: Default</option>
+          <option value="price-asc">Price: Low to High</option>
+          <option value="price-desc">Price: High to Low</option>
+          <option value="name-asc">Name: A-Z</option>
+        </select>
+      </div>
 
-    <!-- Message -->
-    <div id="message" class="message hidden"></div>
+      <!-- Stats Bar -->
+      <div class="stats-bar">
+        <span id="productCount">Loading products...</span>
+      </div>
 
-    <!-- Product Grid -->
-    <div class="product-grid" id="productGrid">
-      <!-- Skeleton loaders -->
-      <div class="product-card skeleton"></div>
-      <div class="product-card skeleton"></div>
-      <div class="product-card skeleton"></div>
-      <div class="product-card skeleton"></div>
-      <div class="product-card skeleton"></div>
-      <div class="product-card skeleton"></div>
-    </div>
+      <!-- Product Grid -->
+      <div class="product-grid" id="productGrid">
+        <!-- Skeleton loaders -->
+        <div class="product-card skeleton"></div>
+        <div class="product-card skeleton"></div>
+        <div class="product-card skeleton"></div>
+        <div class="product-card skeleton"></div>
+        <div class="product-card skeleton"></div>
+        <div class="product-card skeleton"></div>
+      </div>
+    </section>
+
+    <!-- Selected Product and Discussion -->
+    <section id="selectedProductSection" class="hidden" aria-labelledby="selectedProductTitle">
+      <button type="button" id="backToProductsBtn">Back to Products</button>
+      <h2 id="selectedProductTitle">Product Details</h2>
+      <div id="selectedProductDetails"></div>
+      <div id="selectedProductActions">
+        <a href="/review/create" id="selectedWriteReviewBtn">Write a Review</a>
+      </div>
+
+      <section id="productReviewsSection" aria-labelledby="productReviewsTitle">
+        <h3 id="productReviewsTitle">Customer Reviews</h3>
+        <p id="reviewsLoadingState" class="hidden" role="status">Loading reviews...</p>
+        <p id="reviewsEmptyState" class="hidden">No reviews for this product yet.</p>
+        <p id="reviewsErrorState" class="hidden" role="alert">Reviews could not be loaded. Please try again.</p>
+        <!-- Review cards and their comment discussions are added by the page script. -->
+        <div id="productReviewList" aria-live="polite"></div>
+      </section>
+    </section>
 
   </main>
 

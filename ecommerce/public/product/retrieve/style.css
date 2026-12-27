@@ -189,6 +189,8 @@
   transform: translateY(-1px);
 }
 
+.product-body .btn-review + .btn-review { margin-top: 8px; }
+
 /* Skeleton */
 .skeleton {
   background: linear-gradient(90deg, #f0f0f0 25%, #e0e0e0 50%, #f0f0f0 75%);
@@ -213,3 +215,403 @@
 
 .no-results-icon { font-size: 3rem; margin-bottom: 12px; }
 .no-results h3 { font-size: 1.1rem; margin-bottom: 6px; color: #555; }
+
+/* Selected product */
+#selectedProductSection {
+  min-width: 0;
+}
+
+#backToProductsBtn {
+  margin-bottom: 20px;
+  padding: 9px 14px;
+  border: 1px solid #1b6ca8;
+  border-radius: 8px;
+  background: #fff;
+  color: #0f4c75;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+#backToProductsBtn:hover:not(:disabled) {
+  background: #e8f4fd;
+}
+
+#selectedProductTitle {
+  margin-bottom: 18px;
+  color: #1a1a2e;
+  font-size: 1.5rem;
+  overflow-wrap: anywhere;
+}
+
+#selectedProductDetails {
+  display: grid;
+  grid-template-columns: minmax(180px, 240px) minmax(0, 1fr);
+  gap: 24px;
+  min-width: 0;
+  padding: 24px;
+  background: #fff;
+  border-radius: 12px;
+  box-shadow: 0 2px 12px rgba(0,0,0,0.08);
+}
+
+.selected-product-image {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 200px;
+  border-radius: 8px;
+  background: linear-gradient(135deg, #e8f4fd, #d1ecf1);
+  font-size: 4rem;
+}
+
+.selected-product-image img {
+  display: block;
+  max-width: 100%;
+  max-height: 200px;
+  object-fit: contain;
+}
+
+.selected-product-info {
+  min-width: 0;
+}
+
+.selected-product-description {
+  margin-bottom: 16px;
+  color: #555;
+  line-height: 1.6;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.selected-product-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 20px;
+  color: #555;
+  font-size: 0.9rem;
+}
+
+.selected-product-price {
+  color: #1b6ca8;
+  font-size: 1.2rem;
+  font-weight: 700;
+}
+
+#selectedProductActions {
+  display: flex;
+  justify-content: flex-end;
+  margin: 20px 0 28px;
+}
+
+#selectedWriteReviewBtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 42px;
+  padding: 10px 18px;
+  border-radius: 8px;
+  background: #1b6ca8;
+  color: #fff;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+#selectedWriteReviewBtn:hover {
+  background: #0f4c75;
+}
+
+/* Reviews */
+#productReviewsTitle {
+  margin-bottom: 18px;
+  color: #1a1a2e;
+  font-size: 1.3rem;
+}
+
+#productReviewList {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  min-width: 0;
+}
+
+.discussion-review-card {
+  min-width: 0;
+  padding: 24px;
+  background: #fff;
+  border-radius: 12px;
+  box-shadow: 0 2px 12px rgba(0,0,0,0.08);
+}
+
+.discussion-review-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px 16px;
+  margin-bottom: 12px;
+}
+
+.discussion-reviewer {
+  color: #1a1a2e;
+  font-size: 1.05rem;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.discussion-review-rating {
+  color: #805500;
+  font-weight: 700;
+}
+
+.discussion-review-text,
+.comment-text {
+  line-height: 1.6;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.discussion-review-date,
+.comment-date {
+  color: #555;
+  font-size: 0.85rem;
+  line-height: 1.5;
+}
+
+.discussion-review-date {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  margin-top: 12px;
+}
+
+/* Comments and replies */
+.discussion-comments {
+  margin-top: 22px;
+  padding-top: 18px;
+  border-top: 1px solid #e8ecf0;
+}
+
+.discussion-comments h4 {
+  margin-bottom: 14px;
+  color: #1a1a2e;
+}
+
+.comment-list {
+  min-width: 0;
+}
+
+.comment-item {
+  min-width: 0;
+  margin-top: 12px;
+  padding: 14px 16px;
+  border: 1px solid #e8ecf0;
+  border-radius: 8px;
+  background: #f8fbff;
+}
+
+.comment-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 12px;
+  margin-bottom: 8px;
+}
+
+.comment-author {
+  color: #1a1a2e;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.comment-deleted {
+  color: #555;
+  font-style: italic;
+}
+
+/* Cap visual indentation after two levels; deeper replies still nest in the DOM. */
+.comment-children {
+  min-width: 0;
+  margin-left: 16px;
+  padding-left: 12px;
+  border-left: 2px solid #c8ddea;
+}
+
+.comment-children .comment-children {
+  margin-left: 8px;
+  padding-left: 8px;
+}
+
+.comment-children .comment-children .comment-children {
+  margin-left: 0;
+  padding-left: 0;
+  border-left: 0;
+}
+
+.comment-actions,
+.comment-form-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.comment-form {
+  min-width: 0;
+  margin-top: 16px;
+}
+
+.comment-form label {
+  display: block;
+  margin-bottom: 8px;
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.comment-form textarea {
+  display: block;
+  width: 100%;
+  min-height: 90px;
+  padding: 10px 12px;
+  border: 1.5px solid #ccc;
+  border-radius: 8px;
+  background: #fff;
+  color: #333;
+  font: inherit;
+  line-height: 1.5;
+  resize: vertical;
+}
+
+.comment-form textarea:focus {
+  outline: none;
+  border-color: #1b6ca8;
+  box-shadow: 0 0 0 3px rgba(27,108,168,0.2);
+}
+
+.comment-form textarea::placeholder {
+  color: #666;
+}
+
+.discussion-btn {
+  min-height: 40px;
+  padding: 8px 14px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  font: inherit;
+  font-size: 0.9rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.discussion-btn-submit {
+  background: #1b6ca8;
+  color: #fff;
+}
+
+.discussion-btn-submit:hover:not(:disabled) {
+  background: #0f4c75;
+}
+
+.discussion-btn-reply,
+.discussion-btn-cancel {
+  border-color: #1b6ca8;
+  background: #fff;
+  color: #0f4c75;
+}
+
+.discussion-btn-reply:hover:not(:disabled),
+.discussion-btn-cancel:hover:not(:disabled) {
+  background: #e8f4fd;
+}
+
+.discussion-btn-delete {
+  border-color: #a1242e;
+  background: #fff;
+  color: #a1242e;
+}
+
+.discussion-btn-delete:hover:not(:disabled) {
+  background: #fff1f2;
+}
+
+#backToProductsBtn:focus-visible,
+#selectedWriteReviewBtn:focus-visible,
+.discussion-btn:focus-visible {
+  outline: 3px solid #0f4c75;
+  outline-offset: 3px;
+}
+
+#backToProductsBtn:disabled,
+.discussion-btn:disabled,
+#selectedWriteReviewBtn[aria-disabled="true"] {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+#selectedWriteReviewBtn[aria-disabled="true"] {
+  pointer-events: none;
+}
+
+#reviewsLoadingState,
+#reviewsEmptyState,
+#reviewsErrorState,
+.comments-state {
+  padding: 20px;
+  border-radius: 8px;
+  background: #fff;
+  color: #555;
+  text-align: center;
+}
+
+#reviewsErrorState,
+.comments-state.error {
+  border: 1px solid #f5c6cb;
+  background: #f8d7da;
+  color: #721c24;
+}
+
+/* The shared hidden class must win over state and form display rules. */
+#selectedProductSection .hidden {
+  display: none;
+}
+
+@media (max-width: 700px) {
+  #selectedProductDetails {
+    grid-template-columns: 1fr;
+    padding: 20px;
+  }
+
+  .selected-product-image {
+    min-height: 170px;
+  }
+
+  .discussion-review-card {
+    padding: 20px;
+  }
+}
+
+@media (max-width: 480px) {
+  #selectedProductTitle {
+    font-size: 1.3rem;
+  }
+
+  #backToProductsBtn,
+  #selectedWriteReviewBtn {
+    width: 100%;
+  }
+
+  .comment-children {
+    margin-left: 8px;
+    padding-left: 8px;
+  }
+
+  .comment-children .comment-children {
+    margin-left: 4px;
+    padding-left: 4px;
+  }
+
+  .comment-item {
+    padding: 12px;
+  }
+}
