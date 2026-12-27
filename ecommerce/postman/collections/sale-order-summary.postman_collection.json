@@ -1,0 +1,2596 @@
+{
+  "info": {
+    "name": "Sales Order Summary",    
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "adminUsername",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "adminPassword",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "username",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "password",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "expiredToken",
+      "value": "",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "Login as administrator",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "auth": {
+          "type": "noauth"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/auth/login",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "auth",
+            "login"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{{loginBody}}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.variables.set(\"loginBody\", JSON.stringify({ username: pm.variables.get(\"adminUsername\"), password: pm.variables.get(\"adminPassword\") }));"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "{",
+              "  pm.test(\"Login returns HTTP 200\", () => pm.response.to.have.status(200));",
+              "  const data = pm.response.json();",
+              "  pm.test(\"Authenticated as the configured account with role 1\", () => {",
+              "    pm.expect(data.success).to.eql(true);",
+              "    pm.expect(data.member.username).to.eql(pm.variables.get(\"adminUsername\"));",
+              "    pm.expect(data.member.role).to.eql(1);",
+              "    pm.expect(data.token).to.be.a(\"string\").and.not.empty;",
+              "  });",
+              "  if (pm.response.code === 200 && data.member && data.member.role === 1 && data.token) {",
+              "    pm.collectionVariables.set(\"adminToken\", data.token);",
+              "  } else {",
+              "    pm.execution.setNextRequest(null);",
+              "  }",
+              "}"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Login as regular member",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "auth": {
+          "type": "noauth"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/auth/login",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "auth",
+            "login"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{{loginBody}}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.variables.set(\"loginBody\", JSON.stringify({ username: pm.variables.get(\"username\"), password: pm.variables.get(\"password\") }));"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "{",
+              "  pm.test(\"Login returns HTTP 200\", () => pm.response.to.have.status(200));",
+              "  const data = pm.response.json();",
+              "  pm.test(\"Authenticated as the configured account with role 2\", () => {",
+              "    pm.expect(data.success).to.eql(true);",
+              "    pm.expect(data.member.username).to.eql(pm.variables.get(\"username\"));",
+              "    pm.expect(data.member.role).to.eql(2);",
+              "    pm.expect(data.token).to.be.a(\"string\").and.not.empty;",
+              "  });",
+              "  if (pm.response.code === 200 && data.member && data.member.role === 2 && data.token) {",
+              "    pm.collectionVariables.set(\"memberToken\", data.token);",
+              "  } else {",
+              "    pm.execution.setNextRequest(null);",
+              "  }",
+              "}"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Successful retrieval",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "{",
+              "  const data = pm.response.json();",
+              "  const rows = data.rows;",
+              "  const summary = data.summary;",
+              "",
+              "  pm.test(\"HTTP 200 and exact response envelope\", () => {",
+              "    pm.response.to.have.status(200);",
+              "    pm.expect(data).to.have.all.keys(\"success\", \"rows\", \"summary\");",
+              "    pm.expect(data.success).to.eql(true);",
+              "    pm.expect(rows).to.be.an(\"array\");",
+              "    pm.expect(summary).to.have.all.keys(\"totalOrders\", \"totalRevenue\", \"totalCustomers\", \"averageOrderValue\");",
+              "  });",
+              "",
+              "  pm.test(\"Every row has exactly the public camelCase fields and expected types\", () => {",
+              "    rows.forEach(row => {",
+              "      pm.expect(row).to.have.all.keys(\"orderId\", \"orderDate\", \"customerName\", \"gender\", \"productName\",",
+              "        \"productCategory\", \"quantity\", \"unitPrice\", \"totalAmount\", \"status\");",
+              "      pm.expect(Number.isInteger(row.orderId)).to.eql(true);",
+              "      [\"orderDate\", \"customerName\", \"gender\", \"productName\", \"productCategory\", \"status\"].forEach(key => {",
+              "        pm.expect(row[key]).to.be.a(\"string\");",
+              "      });",
+              "      pm.expect(Number.isFinite(Date.parse(row.orderDate))).to.eql(true);",
+              "      pm.expect([\"M\", \"F\"]).to.include(row.gender);",
+              "      pm.expect([\"COMPLETED\", \"PACKING\", \"CANCELLED\"]).to.include(row.status);",
+              "      [\"quantity\", \"unitPrice\", \"totalAmount\"].forEach(key => {",
+              "        pm.expect(Number.isFinite(row[key])).to.eql(true);",
+              "      });",
+              "    });",
+              "  });",
+              "",
+              "  pm.test(\"Line amounts equal quantity times current unit price\", () => {",
+              "    rows.forEach(row => pm.expect(row.totalAmount).to.be.closeTo(row.quantity * row.unitPrice, 0.000001));",
+              "  });",
+              "",
+              "  pm.test(\"Summary counts distinct orders and customers and uses only completed order values\", () => {",
+              "    const orders = new Set(rows.map(row => row.orderId));",
+              "    const customers = new Set(rows.map(row => row.customerName));",
+              "    const completed = rows.filter(row => row.status === \"COMPLETED\");",
+              "    const completedOrderCount = new Set(completed.map(row => row.orderId)).size;",
+              "    const revenue = completed.reduce((total, row) => total + row.quantity * row.unitPrice, 0);",
+              "    pm.expect(summary.totalOrders).to.eql(orders.size);",
+              "    pm.expect(summary.totalCustomers).to.eql(customers.size);",
+              "    pm.expect(summary.totalRevenue).to.be.closeTo(revenue, 0.000001);",
+              "    pm.expect(summary.averageOrderValue).to.be.closeTo(completedOrderCount ? revenue / completedOrderCount : 0, 0.000001);",
+              "  });",
+              "}"
+            ]
+          }
+        }
+      ],
+      "item": [
+        {
+          "name": "Default report and seeded totals",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{adminToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/dashboard/salesOrderSummary",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "dashboard",
+                "salesOrderSummary"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "{",
+                  "  const data = pm.response.json();",
+                  "  pm.test(\"Matches the unmodified CA1 order seed baseline\", () => {",
+                  "    pm.expect(data.rows).to.have.lengthOf(51);",
+                  "    pm.expect(data.summary.totalOrders).to.eql(28);",
+                  "    pm.expect(data.summary.totalCustomers).to.eql(13);",
+                  "    pm.expect(data.summary.totalRevenue).to.be.closeTo(2499.40, 0.000001);",
+                  "    pm.expect(data.summary.averageOrderValue).to.be.closeTo(2499.40 / 23, 0.000001);",
+                  "  });",
+                  "  pm.test(\"Omitted sort is latest first with ascending order ID ties\", () => {",
+                  "    data.rows.slice(1).forEach((row, index) => {",
+                  "      const previous = data.rows[index];",
+                  "      pm.expect(previous.orderDate > row.orderDate ||",
+                  "        (previous.orderDate === row.orderDate && previous.orderId <= row.orderId)).to.eql(true);",
+                  "    });",
+                  "  });",
+                  "  if (pm.response.code === 200 && Array.isArray(data.rows)) {",
+                  "    pm.collectionVariables.set(\"defaultRows\", JSON.stringify(data.rows));",
+                  "  } else {",
+                  "    pm.execution.setNextRequest(null);",
+                  "  }",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Start date only",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{adminToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/dashboard/salesOrderSummary?startDate=2025-03-01",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "dashboard",
+                "salesOrderSummary"
+              ],
+              "query": [
+                {
+                  "key": "startDate",
+                  "value": "2025-03-01"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "{",
+                  "  const filters = {\"startDate\":\"2025-03-01\"};",
+                  "  const data = pm.response.json();",
+                  "  const expected = JSON.parse(pm.collectionVariables.get(\"defaultRows\")).filter(row => {",
+                  "    const date = row.orderDate.slice(0, 10);",
+                  "    return (!filters.startDate || date >= filters.startDate)",
+                  "      && (!filters.endDate || date <= filters.endDate)",
+                  "      && (!filters.productCategory || row.productCategory === filters.productCategory)",
+                  "      && (!filters.gender || row.gender === filters.gender)",
+                  "      && (!filters.orderStatus || row.status === filters.orderStatus);",
+                  "  });",
+                  "",
+                  "  pm.test(\"Returns exactly the matching baseline rows, including repeated order lines\", () => {",
+                  "    pm.expect(data.rows.map(JSON.stringify).sort()).to.eql(expected.map(JSON.stringify).sort());",
+                  "    if (filters.startDate === \"1900-01-01\") {",
+                  "      pm.expect(data.rows).to.eql([]);",
+                  "      pm.expect(data.summary).to.eql({ totalOrders: 0, totalRevenue: 0, totalCustomers: 0, averageOrderValue: 0 });",
+                  "    } else {",
+                  "      pm.expect(data.rows).not.to.be.empty;",
+                  "    }",
+                  "  });",
+                  "",
+                  "  pm.test(\"Entire result follows the requested sort and ascending order ID ties\", () => {",
+                  "    const sort = filters.sortBy || \"order_date\";",
+                  "    const fields = { order_date: \"orderDate\", total_amount: \"totalAmount\", customer_name: \"customerName\", status: \"status\" };",
+                  "    const field = fields[sort];",
+                  "    const descending = sort === \"order_date\" || sort === \"total_amount\";",
+                  "    data.rows.slice(1).forEach((row, index) => {",
+                  "      const previous = data.rows[index];",
+                  "      const a = previous[field];",
+                  "      const b = row[field];",
+                  "      pm.expect(a === b ? previous.orderId <= row.orderId : (descending ? a > b : a < b)).to.eql(true);",
+                  "    });",
+                  "    if (sort === \"order_date\") pm.expect(data.rows).to.eql(expected);",
+                  "  });",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "End date only",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{adminToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/dashboard/salesOrderSummary?endDate=2025-02-28",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "dashboard",
+                "salesOrderSummary"
+              ],
+              "query": [
+                {
+                  "key": "endDate",
+                  "value": "2025-02-28"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "{",
+                  "  const filters = {\"endDate\":\"2025-02-28\"};",
+                  "  const data = pm.response.json();",
+                  "  const expected = JSON.parse(pm.collectionVariables.get(\"defaultRows\")).filter(row => {",
+                  "    const date = row.orderDate.slice(0, 10);",
+                  "    return (!filters.startDate || date >= filters.startDate)",
+                  "      && (!filters.endDate || date <= filters.endDate)",
+                  "      && (!filters.productCategory || row.productCategory === filters.productCategory)",
+                  "      && (!filters.gender || row.gender === filters.gender)",
+                  "      && (!filters.orderStatus || row.status === filters.orderStatus);",
+                  "  });",
+                  "",
+                  "  pm.test(\"Returns exactly the matching baseline rows, including repeated order lines\", () => {",
+                  "    pm.expect(data.rows.map(JSON.stringify).sort()).to.eql(expected.map(JSON.stringify).sort());",
+                  "    if (filters.startDate === \"1900-01-01\") {",
+                  "      pm.expect(data.rows).to.eql([]);",
+                  "      pm.expect(data.summary).to.eql({ totalOrders: 0, totalRevenue: 0, totalCustomers: 0, averageOrderValue: 0 });",
+                  "    } else {",
+                  "      pm.expect(data.rows).not.to.be.empty;",
+                  "    }",
+                  "  });",
+                  "",
+                  "  pm.test(\"Entire result follows the requested sort and ascending order ID ties\", () => {",
+                  "    const sort = filters.sortBy || \"order_date\";",
+                  "    const fields = { order_date: \"orderDate\", total_amount: \"totalAmount\", customer_name: \"customerName\", status: \"status\" };",
+                  "    const field = fields[sort];",
+                  "    const descending = sort === \"order_date\" || sort === \"total_amount\";",
+                  "    data.rows.slice(1).forEach((row, index) => {",
+                  "      const previous = data.rows[index];",
+                  "      const a = previous[field];",
+                  "      const b = row[field];",
+                  "      pm.expect(a === b ? previous.orderId <= row.orderId : (descending ? a > b : a < b)).to.eql(true);",
+                  "    });",
+                  "    if (sort === \"order_date\") pm.expect(data.rows).to.eql(expected);",
+                  "  });",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Date range",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{adminToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/dashboard/salesOrderSummary?startDate=2025-02-01&endDate=2025-02-28",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "dashboard",
+                "salesOrderSummary"
+              ],
+              "query": [
+                {
+                  "key": "startDate",
+                  "value": "2025-02-01"
+                },
+                {
+                  "key": "endDate",
+                  "value": "2025-02-28"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "{",
+                  "  const filters = {\"startDate\":\"2025-02-01\",\"endDate\":\"2025-02-28\"};",
+                  "  const data = pm.response.json();",
+                  "  const expected = JSON.parse(pm.collectionVariables.get(\"defaultRows\")).filter(row => {",
+                  "    const date = row.orderDate.slice(0, 10);",
+                  "    return (!filters.startDate || date >= filters.startDate)",
+                  "      && (!filters.endDate || date <= filters.endDate)",
+                  "      && (!filters.productCategory || row.productCategory === filters.productCategory)",
+                  "      && (!filters.gender || row.gender === filters.gender)",
+                  "      && (!filters.orderStatus || row.status === filters.orderStatus);",
+                  "  });",
+                  "",
+                  "  pm.test(\"Returns exactly the matching baseline rows, including repeated order lines\", () => {",
+                  "    pm.expect(data.rows.map(JSON.stringify).sort()).to.eql(expected.map(JSON.stringify).sort());",
+                  "    if (filters.startDate === \"1900-01-01\") {",
+                  "      pm.expect(data.rows).to.eql([]);",
+                  "      pm.expect(data.summary).to.eql({ totalOrders: 0, totalRevenue: 0, totalCustomers: 0, averageOrderValue: 0 });",
+                  "    } else {",
+                  "      pm.expect(data.rows).not.to.be.empty;",
+                  "    }",
+                  "  });",
+                  "",
+                  "  pm.test(\"Entire result follows the requested sort and ascending order ID ties\", () => {",
+                  "    const sort = filters.sortBy || \"order_date\";",
+                  "    const fields = { order_date: \"orderDate\", total_amount: \"totalAmount\", customer_name: \"customerName\", status: \"status\" };",
+                  "    const field = fields[sort];",
+                  "    const descending = sort === \"order_date\" || sort === \"total_amount\";",
+                  "    data.rows.slice(1).forEach((row, index) => {",
+                  "      const previous = data.rows[index];",
+                  "      const a = previous[field];",
+                  "      const b = row[field];",
+                  "      pm.expect(a === b ? previous.orderId <= row.orderId : (descending ? a > b : a < b)).to.eql(true);",
+                  "    });",
+                  "    if (sort === \"order_date\") pm.expect(data.rows).to.eql(expected);",
+                  "  });",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Identical dates",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{adminToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/dashboard/salesOrderSummary?startDate=2025-01-05&endDate=2025-01-05",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "dashboard",
+                "salesOrderSummary"
+              ],
+              "query": [
+                {
+                  "key": "startDate",
+                  "value": "2025-01-05"
+                },
+                {
+                  "key": "endDate",
+                  "value": "2025-01-05"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "{",
+                  "  const filters = {\"startDate\":\"2025-01-05\",\"endDate\":\"2025-01-05\"};",
+                  "  const data = pm.response.json();",
+                  "  const expected = JSON.parse(pm.collectionVariables.get(\"defaultRows\")).filter(row => {",
+                  "    const date = row.orderDate.slice(0, 10);",
+                  "    return (!filters.startDate || date >= filters.startDate)",
+                  "      && (!filters.endDate || date <= filters.endDate)",
+                  "      && (!filters.productCategory || row.productCategory === filters.productCategory)",
+                  "      && (!filters.gender || row.gender === filters.gender)",
+                  "      && (!filters.orderStatus || row.status === filters.orderStatus);",
+                  "  });",
+                  "",
+                  "  pm.test(\"Returns exactly the matching baseline rows, including repeated order lines\", () => {",
+                  "    pm.expect(data.rows.map(JSON.stringify).sort()).to.eql(expected.map(JSON.stringify).sort());",
+                  "    if (filters.startDate === \"1900-01-01\") {",
+                  "      pm.expect(data.rows).to.eql([]);",
+                  "      pm.expect(data.summary).to.eql({ totalOrders: 0, totalRevenue: 0, totalCustomers: 0, averageOrderValue: 0 });",
+                  "    } else {",
+                  "      pm.expect(data.rows).not.to.be.empty;",
+                  "    }",
+                  "  });",
+                  "",
+                  "  pm.test(\"Entire result follows the requested sort and ascending order ID ties\", () => {",
+                  "    const sort = filters.sortBy || \"order_date\";",
+                  "    const fields = { order_date: \"orderDate\", total_amount: \"totalAmount\", customer_name: \"customerName\", status: \"status\" };",
+                  "    const field = fields[sort];",
+                  "    const descending = sort === \"order_date\" || sort === \"total_amount\";",
+                  "    data.rows.slice(1).forEach((row, index) => {",
+                  "      const previous = data.rows[index];",
+                  "      const a = previous[field];",
+                  "      const b = row[field];",
+                  "      pm.expect(a === b ? previous.orderId <= row.orderId : (descending ? a > b : a < b)).to.eql(true);",
+                  "    });",
+                  "    if (sort === \"order_date\") pm.expect(data.rows).to.eql(expected);",
+                  "  });",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Product category",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{adminToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/dashboard/salesOrderSummary?productCategory=Classic%20Bottle",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "dashboard",
+                "salesOrderSummary"
+              ],
+              "query": [
+                {
+                  "key": "productCategory",
+                  "value": "Classic Bottle"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "{",
+                  "  const filters = {\"productCategory\":\"Classic Bottle\"};",
+                  "  const data = pm.response.json();",
+                  "  const expected = JSON.parse(pm.collectionVariables.get(\"defaultRows\")).filter(row => {",
+                  "    const date = row.orderDate.slice(0, 10);",
+                  "    return (!filters.startDate || date >= filters.startDate)",
+                  "      && (!filters.endDate || date <= filters.endDate)",
+                  "      && (!filters.productCategory || row.productCategory === filters.productCategory)",
+                  "      && (!filters.gender || row.gender === filters.gender)",
+                  "      && (!filters.orderStatus || row.status === filters.orderStatus);",
+                  "  });",
+                  "",
+                  "  pm.test(\"Returns exactly the matching baseline rows, including repeated order lines\", () => {",
+                  "    pm.expect(data.rows.map(JSON.stringify).sort()).to.eql(expected.map(JSON.stringify).sort());",
+                  "    if (filters.startDate === \"1900-01-01\") {",
+                  "      pm.expect(data.rows).to.eql([]);",
+                  "      pm.expect(data.summary).to.eql({ totalOrders: 0, totalRevenue: 0, totalCustomers: 0, averageOrderValue: 0 });",
+                  "    } else {",
+                  "      pm.expect(data.rows).not.to.be.empty;",
+                  "    }",
+                  "  });",
+                  "",
+                  "  pm.test(\"Entire result follows the requested sort and ascending order ID ties\", () => {",
+                  "    const sort = filters.sortBy || \"order_date\";",
+                  "    const fields = { order_date: \"orderDate\", total_amount: \"totalAmount\", customer_name: \"customerName\", status: \"status\" };",
+                  "    const field = fields[sort];",
+                  "    const descending = sort === \"order_date\" || sort === \"total_amount\";",
+                  "    data.rows.slice(1).forEach((row, index) => {",
+                  "      const previous = data.rows[index];",
+                  "      const a = previous[field];",
+                  "      const b = row[field];",
+                  "      pm.expect(a === b ? previous.orderId <= row.orderId : (descending ? a > b : a < b)).to.eql(true);",
+                  "    });",
+                  "    if (sort === \"order_date\") pm.expect(data.rows).to.eql(expected);",
+                  "  });",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Male gender",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{adminToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/dashboard/salesOrderSummary?gender=M",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "dashboard",
+                "salesOrderSummary"
+              ],
+              "query": [
+                {
+                  "key": "gender",
+                  "value": "M"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "{",
+                  "  const filters = {\"gender\":\"M\"};",
+                  "  const data = pm.response.json();",
+                  "  const expected = JSON.parse(pm.collectionVariables.get(\"defaultRows\")).filter(row => {",
+                  "    const date = row.orderDate.slice(0, 10);",
+                  "    return (!filters.startDate || date >= filters.startDate)",
+                  "      && (!filters.endDate || date <= filters.endDate)",
+                  "      && (!filters.productCategory || row.productCategory === filters.productCategory)",
+                  "      && (!filters.gender || row.gender === filters.gender)",
+                  "      && (!filters.orderStatus || row.status === filters.orderStatus);",
+                  "  });",
+                  "",
+                  "  pm.test(\"Returns exactly the matching baseline rows, including repeated order lines\", () => {",
+                  "    pm.expect(data.rows.map(JSON.stringify).sort()).to.eql(expected.map(JSON.stringify).sort());",
+                  "    if (filters.startDate === \"1900-01-01\") {",
+                  "      pm.expect(data.rows).to.eql([]);",
+                  "      pm.expect(data.summary).to.eql({ totalOrders: 0, totalRevenue: 0, totalCustomers: 0, averageOrderValue: 0 });",
+                  "    } else {",
+                  "      pm.expect(data.rows).not.to.be.empty;",
+                  "    }",
+                  "  });",
+                  "",
+                  "  pm.test(\"Entire result follows the requested sort and ascending order ID ties\", () => {",
+                  "    const sort = filters.sortBy || \"order_date\";",
+                  "    const fields = { order_date: \"orderDate\", total_amount: \"totalAmount\", customer_name: \"customerName\", status: \"status\" };",
+                  "    const field = fields[sort];",
+                  "    const descending = sort === \"order_date\" || sort === \"total_amount\";",
+                  "    data.rows.slice(1).forEach((row, index) => {",
+                  "      const previous = data.rows[index];",
+                  "      const a = previous[field];",
+                  "      const b = row[field];",
+                  "      pm.expect(a === b ? previous.orderId <= row.orderId : (descending ? a > b : a < b)).to.eql(true);",
+                  "    });",
+                  "    if (sort === \"order_date\") pm.expect(data.rows).to.eql(expected);",
+                  "  });",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Female gender",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{adminToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/dashboard/salesOrderSummary?gender=F",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "dashboard",
+                "salesOrderSummary"
+              ],
+              "query": [
+                {
+                  "key": "gender",
+                  "value": "F"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "{",
+                  "  const filters = {\"gender\":\"F\"};",
+                  "  const data = pm.response.json();",
+                  "  const expected = JSON.parse(pm.collectionVariables.get(\"defaultRows\")).filter(row => {",
+                  "    const date = row.orderDate.slice(0, 10);",
+                  "    return (!filters.startDate || date >= filters.startDate)",
+                  "      && (!filters.endDate || date <= filters.endDate)",
+                  "      && (!filters.productCategory || row.productCategory === filters.productCategory)",
+                  "      && (!filters.gender || row.gender === filters.gender)",
+                  "      && (!filters.orderStatus || row.status === filters.orderStatus);",
+                  "  });",
+                  "",
+                  "  pm.test(\"Returns exactly the matching baseline rows, including repeated order lines\", () => {",
+                  "    pm.expect(data.rows.map(JSON.stringify).sort()).to.eql(expected.map(JSON.stringify).sort());",
+                  "    if (filters.startDate === \"1900-01-01\") {",
+                  "      pm.expect(data.rows).to.eql([]);",
+                  "      pm.expect(data.summary).to.eql({ totalOrders: 0, totalRevenue: 0, totalCustomers: 0, averageOrderValue: 0 });",
+                  "    } else {",
+                  "      pm.expect(data.rows).not.to.be.empty;",
+                  "    }",
+                  "  });",
+                  "",
+                  "  pm.test(\"Entire result follows the requested sort and ascending order ID ties\", () => {",
+                  "    const sort = filters.sortBy || \"order_date\";",
+                  "    const fields = { order_date: \"orderDate\", total_amount: \"totalAmount\", customer_name: \"customerName\", status: \"status\" };",
+                  "    const field = fields[sort];",
+                  "    const descending = sort === \"order_date\" || sort === \"total_amount\";",
+                  "    data.rows.slice(1).forEach((row, index) => {",
+                  "      const previous = data.rows[index];",
+                  "      const a = previous[field];",
+                  "      const b = row[field];",
+                  "      pm.expect(a === b ? previous.orderId <= row.orderId : (descending ? a > b : a < b)).to.eql(true);",
+                  "    });",
+                  "    if (sort === \"order_date\") pm.expect(data.rows).to.eql(expected);",
+                  "  });",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Completed orders",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{adminToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/dashboard/salesOrderSummary?orderStatus=COMPLETED",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "dashboard",
+                "salesOrderSummary"
+              ],
+              "query": [
+                {
+                  "key": "orderStatus",
+                  "value": "COMPLETED"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "{",
+                  "  const filters = {\"orderStatus\":\"COMPLETED\"};",
+                  "  const data = pm.response.json();",
+                  "  const expected = JSON.parse(pm.collectionVariables.get(\"defaultRows\")).filter(row => {",
+                  "    const date = row.orderDate.slice(0, 10);",
+                  "    return (!filters.startDate || date >= filters.startDate)",
+                  "      && (!filters.endDate || date <= filters.endDate)",
+                  "      && (!filters.productCategory || row.productCategory === filters.productCategory)",
+                  "      && (!filters.gender || row.gender === filters.gender)",
+                  "      && (!filters.orderStatus || row.status === filters.orderStatus);",
+                  "  });",
+                  "",
+                  "  pm.test(\"Returns exactly the matching baseline rows, including repeated order lines\", () => {",
+                  "    pm.expect(data.rows.map(JSON.stringify).sort()).to.eql(expected.map(JSON.stringify).sort());",
+                  "    if (filters.startDate === \"1900-01-01\") {",
+                  "      pm.expect(data.rows).to.eql([]);",
+                  "      pm.expect(data.summary).to.eql({ totalOrders: 0, totalRevenue: 0, totalCustomers: 0, averageOrderValue: 0 });",
+                  "    } else {",
+                  "      pm.expect(data.rows).not.to.be.empty;",
+                  "    }",
+                  "  });",
+                  "",
+                  "  pm.test(\"Entire result follows the requested sort and ascending order ID ties\", () => {",
+                  "    const sort = filters.sortBy || \"order_date\";",
+                  "    const fields = { order_date: \"orderDate\", total_amount: \"totalAmount\", customer_name: \"customerName\", status: \"status\" };",
+                  "    const field = fields[sort];",
+                  "    const descending = sort === \"order_date\" || sort === \"total_amount\";",
+                  "    data.rows.slice(1).forEach((row, index) => {",
+                  "      const previous = data.rows[index];",
+                  "      const a = previous[field];",
+                  "      const b = row[field];",
+                  "      pm.expect(a === b ? previous.orderId <= row.orderId : (descending ? a > b : a < b)).to.eql(true);",
+                  "    });",
+                  "    if (sort === \"order_date\") pm.expect(data.rows).to.eql(expected);",
+                  "  });",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Packing orders",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{adminToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/dashboard/salesOrderSummary?orderStatus=PACKING",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "dashboard",
+                "salesOrderSummary"
+              ],
+              "query": [
+                {
+                  "key": "orderStatus",
+                  "value": "PACKING"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "{",
+                  "  const filters = {\"orderStatus\":\"PACKING\"};",
+                  "  const data = pm.response.json();",
+                  "  const expected = JSON.parse(pm.collectionVariables.get(\"defaultRows\")).filter(row => {",
+                  "    const date = row.orderDate.slice(0, 10);",
+                  "    return (!filters.startDate || date >= filters.startDate)",
+                  "      && (!filters.endDate || date <= filters.endDate)",
+                  "      && (!filters.productCategory || row.productCategory === filters.productCategory)",
+                  "      && (!filters.gender || row.gender === filters.gender)",
+                  "      && (!filters.orderStatus || row.status === filters.orderStatus);",
+                  "  });",
+                  "",
+                  "  pm.test(\"Returns exactly the matching baseline rows, including repeated order lines\", () => {",
+                  "    pm.expect(data.rows.map(JSON.stringify).sort()).to.eql(expected.map(JSON.stringify).sort());",
+                  "    if (filters.startDate === \"1900-01-01\") {",
+                  "      pm.expect(data.rows).to.eql([]);",
+                  "      pm.expect(data.summary).to.eql({ totalOrders: 0, totalRevenue: 0, totalCustomers: 0, averageOrderValue: 0 });",
+                  "    } else {",
+                  "      pm.expect(data.rows).not.to.be.empty;",
+                  "    }",
+                  "  });",
+                  "",
+                  "  pm.test(\"Entire result follows the requested sort and ascending order ID ties\", () => {",
+                  "    const sort = filters.sortBy || \"order_date\";",
+                  "    const fields = { order_date: \"orderDate\", total_amount: \"totalAmount\", customer_name: \"customerName\", status: \"status\" };",
+                  "    const field = fields[sort];",
+                  "    const descending = sort === \"order_date\" || sort === \"total_amount\";",
+                  "    data.rows.slice(1).forEach((row, index) => {",
+                  "      const previous = data.rows[index];",
+                  "      const a = previous[field];",
+                  "      const b = row[field];",
+                  "      pm.expect(a === b ? previous.orderId <= row.orderId : (descending ? a > b : a < b)).to.eql(true);",
+                  "    });",
+                  "    if (sort === \"order_date\") pm.expect(data.rows).to.eql(expected);",
+                  "  });",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Cancelled orders",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{adminToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/dashboard/salesOrderSummary?orderStatus=CANCELLED",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "dashboard",
+                "salesOrderSummary"
+              ],
+              "query": [
+                {
+                  "key": "orderStatus",
+                  "value": "CANCELLED"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "{",
+                  "  const filters = {\"orderStatus\":\"CANCELLED\"};",
+                  "  const data = pm.response.json();",
+                  "  const expected = JSON.parse(pm.collectionVariables.get(\"defaultRows\")).filter(row => {",
+                  "    const date = row.orderDate.slice(0, 10);",
+                  "    return (!filters.startDate || date >= filters.startDate)",
+                  "      && (!filters.endDate || date <= filters.endDate)",
+                  "      && (!filters.productCategory || row.productCategory === filters.productCategory)",
+                  "      && (!filters.gender || row.gender === filters.gender)",
+                  "      && (!filters.orderStatus || row.status === filters.orderStatus);",
+                  "  });",
+                  "",
+                  "  pm.test(\"Returns exactly the matching baseline rows, including repeated order lines\", () => {",
+                  "    pm.expect(data.rows.map(JSON.stringify).sort()).to.eql(expected.map(JSON.stringify).sort());",
+                  "    if (filters.startDate === \"1900-01-01\") {",
+                  "      pm.expect(data.rows).to.eql([]);",
+                  "      pm.expect(data.summary).to.eql({ totalOrders: 0, totalRevenue: 0, totalCustomers: 0, averageOrderValue: 0 });",
+                  "    } else {",
+                  "      pm.expect(data.rows).not.to.be.empty;",
+                  "    }",
+                  "  });",
+                  "",
+                  "  pm.test(\"Entire result follows the requested sort and ascending order ID ties\", () => {",
+                  "    const sort = filters.sortBy || \"order_date\";",
+                  "    const fields = { order_date: \"orderDate\", total_amount: \"totalAmount\", customer_name: \"customerName\", status: \"status\" };",
+                  "    const field = fields[sort];",
+                  "    const descending = sort === \"order_date\" || sort === \"total_amount\";",
+                  "    data.rows.slice(1).forEach((row, index) => {",
+                  "      const previous = data.rows[index];",
+                  "      const a = previous[field];",
+                  "      const b = row[field];",
+                  "      pm.expect(a === b ? previous.orderId <= row.orderId : (descending ? a > b : a < b)).to.eql(true);",
+                  "    });",
+                  "    if (sort === \"order_date\") pm.expect(data.rows).to.eql(expected);",
+                  "  });",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Combined filters",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{adminToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/dashboard/salesOrderSummary?startDate=2025-01-01&endDate=2025-05-02&productCategory=Classic%20Bottle&gender=M&orderStatus=COMPLETED",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "dashboard",
+                "salesOrderSummary"
+              ],
+              "query": [
+                {
+                  "key": "startDate",
+                  "value": "2025-01-01"
+                },
+                {
+                  "key": "endDate",
+                  "value": "2025-05-02"
+                },
+                {
+                  "key": "productCategory",
+                  "value": "Classic Bottle"
+                },
+                {
+                  "key": "gender",
+                  "value": "M"
+                },
+                {
+                  "key": "orderStatus",
+                  "value": "COMPLETED"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "{",
+                  "  const filters = {\"startDate\":\"2025-01-01\",\"endDate\":\"2025-05-02\",\"productCategory\":\"Classic Bottle\",\"gender\":\"M\",\"orderStatus\":\"COMPLETED\"};",
+                  "  const data = pm.response.json();",
+                  "  const expected = JSON.parse(pm.collectionVariables.get(\"defaultRows\")).filter(row => {",
+                  "    const date = row.orderDate.slice(0, 10);",
+                  "    return (!filters.startDate || date >= filters.startDate)",
+                  "      && (!filters.endDate || date <= filters.endDate)",
+                  "      && (!filters.productCategory || row.productCategory === filters.productCategory)",
+                  "      && (!filters.gender || row.gender === filters.gender)",
+                  "      && (!filters.orderStatus || row.status === filters.orderStatus);",
+                  "  });",
+                  "",
+                  "  pm.test(\"Returns exactly the matching baseline rows, including repeated order lines\", () => {",
+                  "    pm.expect(data.rows.map(JSON.stringify).sort()).to.eql(expected.map(JSON.stringify).sort());",
+                  "    if (filters.startDate === \"1900-01-01\") {",
+                  "      pm.expect(data.rows).to.eql([]);",
+                  "      pm.expect(data.summary).to.eql({ totalOrders: 0, totalRevenue: 0, totalCustomers: 0, averageOrderValue: 0 });",
+                  "    } else {",
+                  "      pm.expect(data.rows).not.to.be.empty;",
+                  "    }",
+                  "  });",
+                  "",
+                  "  pm.test(\"Entire result follows the requested sort and ascending order ID ties\", () => {",
+                  "    const sort = filters.sortBy || \"order_date\";",
+                  "    const fields = { order_date: \"orderDate\", total_amount: \"totalAmount\", customer_name: \"customerName\", status: \"status\" };",
+                  "    const field = fields[sort];",
+                  "    const descending = sort === \"order_date\" || sort === \"total_amount\";",
+                  "    data.rows.slice(1).forEach((row, index) => {",
+                  "      const previous = data.rows[index];",
+                  "      const a = previous[field];",
+                  "      const b = row[field];",
+                  "      pm.expect(a === b ? previous.orderId <= row.orderId : (descending ? a > b : a < b)).to.eql(true);",
+                  "    });",
+                  "    if (sort === \"order_date\") pm.expect(data.rows).to.eql(expected);",
+                  "  });",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Combined filters and amount sort",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{adminToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/dashboard/salesOrderSummary?startDate=2025-01-01&endDate=2025-05-02&productCategory=Classic%20Bottle&gender=M&orderStatus=COMPLETED&sortBy=total_amount",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "dashboard",
+                "salesOrderSummary"
+              ],
+              "query": [
+                {
+                  "key": "startDate",
+                  "value": "2025-01-01"
+                },
+                {
+                  "key": "endDate",
+                  "value": "2025-05-02"
+                },
+                {
+                  "key": "productCategory",
+                  "value": "Classic Bottle"
+                },
+                {
+                  "key": "gender",
+                  "value": "M"
+                },
+                {
+                  "key": "orderStatus",
+                  "value": "COMPLETED"
+                },
+                {
+                  "key": "sortBy",
+                  "value": "total_amount"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "{",
+                  "  const filters = {\"startDate\":\"2025-01-01\",\"endDate\":\"2025-05-02\",\"productCategory\":\"Classic Bottle\",\"gender\":\"M\",\"orderStatus\":\"COMPLETED\",\"sortBy\":\"total_amount\"};",
+                  "  const data = pm.response.json();",
+                  "  const expected = JSON.parse(pm.collectionVariables.get(\"defaultRows\")).filter(row => {",
+                  "    const date = row.orderDate.slice(0, 10);",
+                  "    return (!filters.startDate || date >= filters.startDate)",
+                  "      && (!filters.endDate || date <= filters.endDate)",
+                  "      && (!filters.productCategory || row.productCategory === filters.productCategory)",
+                  "      && (!filters.gender || row.gender === filters.gender)",
+                  "      && (!filters.orderStatus || row.status === filters.orderStatus);",
+                  "  });",
+                  "",
+                  "  pm.test(\"Returns exactly the matching baseline rows, including repeated order lines\", () => {",
+                  "    pm.expect(data.rows.map(JSON.stringify).sort()).to.eql(expected.map(JSON.stringify).sort());",
+                  "    if (filters.startDate === \"1900-01-01\") {",
+                  "      pm.expect(data.rows).to.eql([]);",
+                  "      pm.expect(data.summary).to.eql({ totalOrders: 0, totalRevenue: 0, totalCustomers: 0, averageOrderValue: 0 });",
+                  "    } else {",
+                  "      pm.expect(data.rows).not.to.be.empty;",
+                  "    }",
+                  "  });",
+                  "",
+                  "  pm.test(\"Entire result follows the requested sort and ascending order ID ties\", () => {",
+                  "    const sort = filters.sortBy || \"order_date\";",
+                  "    const fields = { order_date: \"orderDate\", total_amount: \"totalAmount\", customer_name: \"customerName\", status: \"status\" };",
+                  "    const field = fields[sort];",
+                  "    const descending = sort === \"order_date\" || sort === \"total_amount\";",
+                  "    data.rows.slice(1).forEach((row, index) => {",
+                  "      const previous = data.rows[index];",
+                  "      const a = previous[field];",
+                  "      const b = row[field];",
+                  "      pm.expect(a === b ? previous.orderId <= row.orderId : (descending ? a > b : a < b)).to.eql(true);",
+                  "    });",
+                  "    if (sort === \"order_date\") pm.expect(data.rows).to.eql(expected);",
+                  "  });",
+                  "  pm.test(\"Combined seeded filters return four lines across three orders and two customers\", () => {",
+                  "    pm.expect(data.rows).to.have.lengthOf(4);",
+                  "    pm.expect(data.summary.totalOrders).to.eql(3);",
+                  "    pm.expect(data.summary.totalCustomers).to.eql(2);",
+                  "    pm.expect(data.summary.totalRevenue).to.be.closeTo(148.20, 0.000001);",
+                  "    pm.expect(data.summary.averageOrderValue).to.be.closeTo(49.40, 0.000001);",
+                  "  });",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Sort by date",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{adminToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/dashboard/salesOrderSummary?sortBy=order_date",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "dashboard",
+                "salesOrderSummary"
+              ],
+              "query": [
+                {
+                  "key": "sortBy",
+                  "value": "order_date"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "{",
+                  "  const filters = {\"sortBy\":\"order_date\"};",
+                  "  const data = pm.response.json();",
+                  "  const expected = JSON.parse(pm.collectionVariables.get(\"defaultRows\")).filter(row => {",
+                  "    const date = row.orderDate.slice(0, 10);",
+                  "    return (!filters.startDate || date >= filters.startDate)",
+                  "      && (!filters.endDate || date <= filters.endDate)",
+                  "      && (!filters.productCategory || row.productCategory === filters.productCategory)",
+                  "      && (!filters.gender || row.gender === filters.gender)",
+                  "      && (!filters.orderStatus || row.status === filters.orderStatus);",
+                  "  });",
+                  "",
+                  "  pm.test(\"Returns exactly the matching baseline rows, including repeated order lines\", () => {",
+                  "    pm.expect(data.rows.map(JSON.stringify).sort()).to.eql(expected.map(JSON.stringify).sort());",
+                  "    if (filters.startDate === \"1900-01-01\") {",
+                  "      pm.expect(data.rows).to.eql([]);",
+                  "      pm.expect(data.summary).to.eql({ totalOrders: 0, totalRevenue: 0, totalCustomers: 0, averageOrderValue: 0 });",
+                  "    } else {",
+                  "      pm.expect(data.rows).not.to.be.empty;",
+                  "    }",
+                  "  });",
+                  "",
+                  "  pm.test(\"Entire result follows the requested sort and ascending order ID ties\", () => {",
+                  "    const sort = filters.sortBy || \"order_date\";",
+                  "    const fields = { order_date: \"orderDate\", total_amount: \"totalAmount\", customer_name: \"customerName\", status: \"status\" };",
+                  "    const field = fields[sort];",
+                  "    const descending = sort === \"order_date\" || sort === \"total_amount\";",
+                  "    data.rows.slice(1).forEach((row, index) => {",
+                  "      const previous = data.rows[index];",
+                  "      const a = previous[field];",
+                  "      const b = row[field];",
+                  "      pm.expect(a === b ? previous.orderId <= row.orderId : (descending ? a > b : a < b)).to.eql(true);",
+                  "    });",
+                  "    if (sort === \"order_date\") pm.expect(data.rows).to.eql(expected);",
+                  "  });",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Sort by amount",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{adminToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/dashboard/salesOrderSummary?sortBy=total_amount",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "dashboard",
+                "salesOrderSummary"
+              ],
+              "query": [
+                {
+                  "key": "sortBy",
+                  "value": "total_amount"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "{",
+                  "  const filters = {\"sortBy\":\"total_amount\"};",
+                  "  const data = pm.response.json();",
+                  "  const expected = JSON.parse(pm.collectionVariables.get(\"defaultRows\")).filter(row => {",
+                  "    const date = row.orderDate.slice(0, 10);",
+                  "    return (!filters.startDate || date >= filters.startDate)",
+                  "      && (!filters.endDate || date <= filters.endDate)",
+                  "      && (!filters.productCategory || row.productCategory === filters.productCategory)",
+                  "      && (!filters.gender || row.gender === filters.gender)",
+                  "      && (!filters.orderStatus || row.status === filters.orderStatus);",
+                  "  });",
+                  "",
+                  "  pm.test(\"Returns exactly the matching baseline rows, including repeated order lines\", () => {",
+                  "    pm.expect(data.rows.map(JSON.stringify).sort()).to.eql(expected.map(JSON.stringify).sort());",
+                  "    if (filters.startDate === \"1900-01-01\") {",
+                  "      pm.expect(data.rows).to.eql([]);",
+                  "      pm.expect(data.summary).to.eql({ totalOrders: 0, totalRevenue: 0, totalCustomers: 0, averageOrderValue: 0 });",
+                  "    } else {",
+                  "      pm.expect(data.rows).not.to.be.empty;",
+                  "    }",
+                  "  });",
+                  "",
+                  "  pm.test(\"Entire result follows the requested sort and ascending order ID ties\", () => {",
+                  "    const sort = filters.sortBy || \"order_date\";",
+                  "    const fields = { order_date: \"orderDate\", total_amount: \"totalAmount\", customer_name: \"customerName\", status: \"status\" };",
+                  "    const field = fields[sort];",
+                  "    const descending = sort === \"order_date\" || sort === \"total_amount\";",
+                  "    data.rows.slice(1).forEach((row, index) => {",
+                  "      const previous = data.rows[index];",
+                  "      const a = previous[field];",
+                  "      const b = row[field];",
+                  "      pm.expect(a === b ? previous.orderId <= row.orderId : (descending ? a > b : a < b)).to.eql(true);",
+                  "    });",
+                  "    if (sort === \"order_date\") pm.expect(data.rows).to.eql(expected);",
+                  "  });",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Sort by customer",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{adminToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/dashboard/salesOrderSummary?sortBy=customer_name",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "dashboard",
+                "salesOrderSummary"
+              ],
+              "query": [
+                {
+                  "key": "sortBy",
+                  "value": "customer_name"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "{",
+                  "  const filters = {\"sortBy\":\"customer_name\"};",
+                  "  const data = pm.response.json();",
+                  "  const expected = JSON.parse(pm.collectionVariables.get(\"defaultRows\")).filter(row => {",
+                  "    const date = row.orderDate.slice(0, 10);",
+                  "    return (!filters.startDate || date >= filters.startDate)",
+                  "      && (!filters.endDate || date <= filters.endDate)",
+                  "      && (!filters.productCategory || row.productCategory === filters.productCategory)",
+                  "      && (!filters.gender || row.gender === filters.gender)",
+                  "      && (!filters.orderStatus || row.status === filters.orderStatus);",
+                  "  });",
+                  "",
+                  "  pm.test(\"Returns exactly the matching baseline rows, including repeated order lines\", () => {",
+                  "    pm.expect(data.rows.map(JSON.stringify).sort()).to.eql(expected.map(JSON.stringify).sort());",
+                  "    if (filters.startDate === \"1900-01-01\") {",
+                  "      pm.expect(data.rows).to.eql([]);",
+                  "      pm.expect(data.summary).to.eql({ totalOrders: 0, totalRevenue: 0, totalCustomers: 0, averageOrderValue: 0 });",
+                  "    } else {",
+                  "      pm.expect(data.rows).not.to.be.empty;",
+                  "    }",
+                  "  });",
+                  "",
+                  "  pm.test(\"Entire result follows the requested sort and ascending order ID ties\", () => {",
+                  "    const sort = filters.sortBy || \"order_date\";",
+                  "    const fields = { order_date: \"orderDate\", total_amount: \"totalAmount\", customer_name: \"customerName\", status: \"status\" };",
+                  "    const field = fields[sort];",
+                  "    const descending = sort === \"order_date\" || sort === \"total_amount\";",
+                  "    data.rows.slice(1).forEach((row, index) => {",
+                  "      const previous = data.rows[index];",
+                  "      const a = previous[field];",
+                  "      const b = row[field];",
+                  "      pm.expect(a === b ? previous.orderId <= row.orderId : (descending ? a > b : a < b)).to.eql(true);",
+                  "    });",
+                  "    if (sort === \"order_date\") pm.expect(data.rows).to.eql(expected);",
+                  "  });",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Sort by status",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{adminToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/dashboard/salesOrderSummary?sortBy=status",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "dashboard",
+                "salesOrderSummary"
+              ],
+              "query": [
+                {
+                  "key": "sortBy",
+                  "value": "status"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "{",
+                  "  const filters = {\"sortBy\":\"status\"};",
+                  "  const data = pm.response.json();",
+                  "  const expected = JSON.parse(pm.collectionVariables.get(\"defaultRows\")).filter(row => {",
+                  "    const date = row.orderDate.slice(0, 10);",
+                  "    return (!filters.startDate || date >= filters.startDate)",
+                  "      && (!filters.endDate || date <= filters.endDate)",
+                  "      && (!filters.productCategory || row.productCategory === filters.productCategory)",
+                  "      && (!filters.gender || row.gender === filters.gender)",
+                  "      && (!filters.orderStatus || row.status === filters.orderStatus);",
+                  "  });",
+                  "",
+                  "  pm.test(\"Returns exactly the matching baseline rows, including repeated order lines\", () => {",
+                  "    pm.expect(data.rows.map(JSON.stringify).sort()).to.eql(expected.map(JSON.stringify).sort());",
+                  "    if (filters.startDate === \"1900-01-01\") {",
+                  "      pm.expect(data.rows).to.eql([]);",
+                  "      pm.expect(data.summary).to.eql({ totalOrders: 0, totalRevenue: 0, totalCustomers: 0, averageOrderValue: 0 });",
+                  "    } else {",
+                  "      pm.expect(data.rows).not.to.be.empty;",
+                  "    }",
+                  "  });",
+                  "",
+                  "  pm.test(\"Entire result follows the requested sort and ascending order ID ties\", () => {",
+                  "    const sort = filters.sortBy || \"order_date\";",
+                  "    const fields = { order_date: \"orderDate\", total_amount: \"totalAmount\", customer_name: \"customerName\", status: \"status\" };",
+                  "    const field = fields[sort];",
+                  "    const descending = sort === \"order_date\" || sort === \"total_amount\";",
+                  "    data.rows.slice(1).forEach((row, index) => {",
+                  "      const previous = data.rows[index];",
+                  "      const a = previous[field];",
+                  "      const b = row[field];",
+                  "      pm.expect(a === b ? previous.orderId <= row.orderId : (descending ? a > b : a < b)).to.eql(true);",
+                  "    });",
+                  "    if (sort === \"order_date\") pm.expect(data.rows).to.eql(expected);",
+                  "  });",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Empty date range",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{adminToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/dashboard/salesOrderSummary?startDate=1900-01-01&endDate=1900-01-01",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "dashboard",
+                "salesOrderSummary"
+              ],
+              "query": [
+                {
+                  "key": "startDate",
+                  "value": "1900-01-01"
+                },
+                {
+                  "key": "endDate",
+                  "value": "1900-01-01"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "{",
+                  "  const filters = {\"startDate\":\"1900-01-01\",\"endDate\":\"1900-01-01\"};",
+                  "  const data = pm.response.json();",
+                  "  const expected = JSON.parse(pm.collectionVariables.get(\"defaultRows\")).filter(row => {",
+                  "    const date = row.orderDate.slice(0, 10);",
+                  "    return (!filters.startDate || date >= filters.startDate)",
+                  "      && (!filters.endDate || date <= filters.endDate)",
+                  "      && (!filters.productCategory || row.productCategory === filters.productCategory)",
+                  "      && (!filters.gender || row.gender === filters.gender)",
+                  "      && (!filters.orderStatus || row.status === filters.orderStatus);",
+                  "  });",
+                  "",
+                  "  pm.test(\"Returns exactly the matching baseline rows, including repeated order lines\", () => {",
+                  "    pm.expect(data.rows.map(JSON.stringify).sort()).to.eql(expected.map(JSON.stringify).sort());",
+                  "    if (filters.startDate === \"1900-01-01\") {",
+                  "      pm.expect(data.rows).to.eql([]);",
+                  "      pm.expect(data.summary).to.eql({ totalOrders: 0, totalRevenue: 0, totalCustomers: 0, averageOrderValue: 0 });",
+                  "    } else {",
+                  "      pm.expect(data.rows).not.to.be.empty;",
+                  "    }",
+                  "  });",
+                  "",
+                  "  pm.test(\"Entire result follows the requested sort and ascending order ID ties\", () => {",
+                  "    const sort = filters.sortBy || \"order_date\";",
+                  "    const fields = { order_date: \"orderDate\", total_amount: \"totalAmount\", customer_name: \"customerName\", status: \"status\" };",
+                  "    const field = fields[sort];",
+                  "    const descending = sort === \"order_date\" || sort === \"total_amount\";",
+                  "    data.rows.slice(1).forEach((row, index) => {",
+                  "      const previous = data.rows[index];",
+                  "      const a = previous[field];",
+                  "      const b = row[field];",
+                  "      pm.expect(a === b ? previous.orderId <= row.orderId : (descending ? a > b : a < b)).to.eql(true);",
+                  "    });",
+                  "    if (sort === \"order_date\") pm.expect(data.rows).to.eql(expected);",
+                  "  });",
+                  "}"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Invalid inputs",
+      "item": [
+        {
+          "name": "Reversed dates",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{adminToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/dashboard/salesOrderSummary?startDate=2025-05-02&endDate=2025-01-01",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "dashboard",
+                "salesOrderSummary"
+              ],
+              "query": [
+                {
+                  "key": "startDate",
+                  "value": "2025-05-02"
+                },
+                {
+                  "key": "endDate",
+                  "value": "2025-01-01"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "{",
+                  "  pm.test(\"HTTP 400\", () => pm.response.to.have.status(400));",
+                  "  pm.test(\"Exact public error response without report data or internal details\", () => {",
+                  "    pm.expect(pm.response.json()).to.eql({ success: false, message: \"Start date must not be later than end date.\" });",
+                  "  });",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Malformed start date",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{adminToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/dashboard/salesOrderSummary?startDate=not-a-date",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "dashboard",
+                "salesOrderSummary"
+              ],
+              "query": [
+                {
+                  "key": "startDate",
+                  "value": "not-a-date"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "{",
+                  "  pm.test(\"HTTP 400\", () => pm.response.to.have.status(400));",
+                  "  pm.test(\"Exact public error response without report data or internal details\", () => {",
+                  "    pm.expect(pm.response.json()).to.eql({ success: false, message: \"Invalid start or end date.\" });",
+                  "  });",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Malformed end date",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{adminToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/dashboard/salesOrderSummary?endDate=not-a-date",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "dashboard",
+                "salesOrderSummary"
+              ],
+              "query": [
+                {
+                  "key": "endDate",
+                  "value": "not-a-date"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "{",
+                  "  pm.test(\"HTTP 400\", () => pm.response.to.have.status(400));",
+                  "  pm.test(\"Exact public error response without report data or internal details\", () => {",
+                  "    pm.expect(pm.response.json()).to.eql({ success: false, message: \"Invalid start or end date.\" });",
+                  "  });",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Impossible calendar date",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{adminToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/dashboard/salesOrderSummary?startDate=2025-02-30",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "dashboard",
+                "salesOrderSummary"
+              ],
+              "query": [
+                {
+                  "key": "startDate",
+                  "value": "2025-02-30"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "{",
+                  "  pm.test(\"HTTP 400\", () => pm.response.to.have.status(400));",
+                  "  pm.test(\"Exact public error response without report data or internal details\", () => {",
+                  "    pm.expect(pm.response.json()).to.eql({ success: false, message: \"Invalid start or end date.\" });",
+                  "  });",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Invalid category",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{adminToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/dashboard/salesOrderSummary?productCategory=Invalid%20category",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "dashboard",
+                "salesOrderSummary"
+              ],
+              "query": [
+                {
+                  "key": "productCategory",
+                  "value": "Invalid category"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "{",
+                  "  pm.test(\"HTTP 400\", () => pm.response.to.have.status(400));",
+                  "  pm.test(\"Exact public error response without report data or internal details\", () => {",
+                  "    pm.expect(pm.response.json()).to.eql({ success: false, message: \"Please select a valid product category.\" });",
+                  "  });",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Empty category",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{adminToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/dashboard/salesOrderSummary?productCategory=",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "dashboard",
+                "salesOrderSummary"
+              ],
+              "query": [
+                {
+                  "key": "productCategory",
+                  "value": ""
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "{",
+                  "  pm.test(\"HTTP 400\", () => pm.response.to.have.status(400));",
+                  "  pm.test(\"Exact public error response without report data or internal details\", () => {",
+                  "    pm.expect(pm.response.json()).to.eql({ success: false, message: \"Please select a valid product category.\" });",
+                  "  });",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Invalid gender",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{adminToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/dashboard/salesOrderSummary?gender=X",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "dashboard",
+                "salesOrderSummary"
+              ],
+              "query": [
+                {
+                  "key": "gender",
+                  "value": "X"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "{",
+                  "  pm.test(\"HTTP 400\", () => pm.response.to.have.status(400));",
+                  "  pm.test(\"Exact public error response without report data or internal details\", () => {",
+                  "    pm.expect(pm.response.json()).to.eql({ success: false, message: \"Please select a valid gender.\" });",
+                  "  });",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Empty gender",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{adminToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/dashboard/salesOrderSummary?gender=",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "dashboard",
+                "salesOrderSummary"
+              ],
+              "query": [
+                {
+                  "key": "gender",
+                  "value": ""
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "{",
+                  "  pm.test(\"HTTP 400\", () => pm.response.to.have.status(400));",
+                  "  pm.test(\"Exact public error response without report data or internal details\", () => {",
+                  "    pm.expect(pm.response.json()).to.eql({ success: false, message: \"Please select a valid gender.\" });",
+                  "  });",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Invalid status",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{adminToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/dashboard/salesOrderSummary?orderStatus=SHIPPED",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "dashboard",
+                "salesOrderSummary"
+              ],
+              "query": [
+                {
+                  "key": "orderStatus",
+                  "value": "SHIPPED"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "{",
+                  "  pm.test(\"HTTP 400\", () => pm.response.to.have.status(400));",
+                  "  pm.test(\"Exact public error response without report data or internal details\", () => {",
+                  "    pm.expect(pm.response.json()).to.eql({ success: false, message: \"Please select a valid order status.\" });",
+                  "  });",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Empty status",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{adminToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/dashboard/salesOrderSummary?orderStatus=",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "dashboard",
+                "salesOrderSummary"
+              ],
+              "query": [
+                {
+                  "key": "orderStatus",
+                  "value": ""
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "{",
+                  "  pm.test(\"HTTP 400\", () => pm.response.to.have.status(400));",
+                  "  pm.test(\"Exact public error response without report data or internal details\", () => {",
+                  "    pm.expect(pm.response.json()).to.eql({ success: false, message: \"Please select a valid order status.\" });",
+                  "  });",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Invalid sort",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{adminToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/dashboard/salesOrderSummary?sortBy=invalid",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "dashboard",
+                "salesOrderSummary"
+              ],
+              "query": [
+                {
+                  "key": "sortBy",
+                  "value": "invalid"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "{",
+                  "  pm.test(\"HTTP 400\", () => pm.response.to.have.status(400));",
+                  "  pm.test(\"Exact public error response without report data or internal details\", () => {",
+                  "    pm.expect(pm.response.json()).to.eql({ success: false, message: \"Please select a valid sort option.\" });",
+                  "  });",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Empty sort",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{adminToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/dashboard/salesOrderSummary?sortBy=",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "dashboard",
+                "salesOrderSummary"
+              ],
+              "query": [
+                {
+                  "key": "sortBy",
+                  "value": ""
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "{",
+                  "  pm.test(\"HTTP 400\", () => pm.response.to.have.status(400));",
+                  "  pm.test(\"Exact public error response without report data or internal details\", () => {",
+                  "    pm.expect(pm.response.json()).to.eql({ success: false, message: \"Please select a valid sort option.\" });",
+                  "  });",
+                  "}"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Access control",
+      "item": [
+        {
+          "name": "Regular member",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{memberToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/dashboard/salesOrderSummary",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "dashboard",
+                "salesOrderSummary"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "{",
+                  "  pm.test(\"HTTP 403\", () => pm.response.to.have.status(403));",
+                  "  pm.test(\"Exact public error response without report data or internal details\", () => {",
+                  "    pm.expect(pm.response.json()).to.eql({ success: false, message: \"Access denied. Admins only.\" });",
+                  "  });",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Missing JWT",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "auth": {
+              "type": "noauth"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/dashboard/salesOrderSummary",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "dashboard",
+                "salesOrderSummary"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "{",
+                  "  pm.test(\"HTTP 401\", () => pm.response.to.have.status(401));",
+                  "  pm.test(\"Exact public error response without report data or internal details\", () => {",
+                  "    pm.expect(pm.response.json()).to.eql({ success: false, message: \"Access denied. No token provided.\" });",
+                  "  });",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Invalid JWT",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{invalidToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/dashboard/salesOrderSummary",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "dashboard",
+                "salesOrderSummary"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.variables.set(\"invalidToken\", \"invalid.jwt.token\");"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "{",
+                  "  pm.test(\"HTTP 403\", () => pm.response.to.have.status(403));",
+                  "  pm.test(\"Exact public error response without report data or internal details\", () => {",
+                  "    pm.expect(pm.response.json()).to.eql({ success: false, message: \"Invalid or expired token.\" });",
+                  "  });",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Expired JWT",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{expiredToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/dashboard/salesOrderSummary",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "dashboard",
+                "salesOrderSummary"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "{",
+                  "  pm.test(\"HTTP 403\", () => pm.response.to.have.status(403));",
+                  "  pm.test(\"Exact public error response without report data or internal details\", () => {",
+                  "    pm.expect(pm.response.json()).to.eql({ success: false, message: \"Invalid or expired token.\" });",
+                  "  });",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Tampered administrator JWT",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tamperedToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/dashboard/salesOrderSummary",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "dashboard",
+                "salesOrderSummary"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const parts = pm.collectionVariables.get(\"adminToken\").split(\".\");",
+                  "parts[2] = (parts[2][0] === \"A\" ? \"B\" : \"A\") + parts[2].slice(1);",
+                  "pm.variables.set(\"tamperedToken\", parts.join(\".\"));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "{",
+                  "  pm.test(\"HTTP 403\", () => pm.response.to.have.status(403));",
+                  "  pm.test(\"Exact public error response without report data or internal details\", () => {",
+                  "    pm.expect(pm.response.json()).to.eql({ success: false, message: \"Invalid or expired token.\" });",
+                  "  });",
+                  "}"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

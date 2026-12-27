@@ -11,6 +11,8 @@ const collectionPattern = /\.postman_collection\.json$/;
 const credentialNames = {
   username: "API_USERNAME",
   password: "API_PASSWORD",
+  adminUsername: "API_ADMIN_USERNAME",
+  adminPassword: "API_ADMIN_PASSWORD",
   mikeUsername: "API_MIKE_USERNAME",
   mikePassword: "API_MIKE_PASSWORD",
   janetUsername: "API_JANET_USERNAME",
