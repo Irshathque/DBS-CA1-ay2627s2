@@ -11,6 +11,8 @@ document.addEventListener("DOMContentLoaded", async () => {
 
   displayUsername("Admin");
 
+  // Set default date range: last 6 months to today
+  // The summary now starts without a date restriction.
   document.getElementById("startDate").value = "";
   document.getElementById("endDate").value = "";
   document.getElementById("productCategory").value = "";
@@ -56,12 +58,17 @@ async function loadSummary() {
   hideMessage();
   table.setAttribute("aria-busy", "true");
   resultCount.textContent = "Loading sales order summary...";
+  showTablePlaceholder("Loading sales order summary...", "loading-row");
 
   try {
     const response = await fetch(query ? `${endpoint}?${query}` : endpoint, {
       headers: getAuthHeaders(),
     });
-    if (requestId !== summaryRequestId || handleAuthError(response)) return;
+    if (requestId !== summaryRequestId) return;
+    if (handleAuthError(response)) {
+      showSummaryFailure();
+      return;
+    }
 
     const data = await response.json().catch(() => null);
     if (requestId !== summaryRequestId) return;
@@ -70,6 +77,7 @@ async function loadSummary() {
       const message = response.status === 400 && typeof data?.message === "string"
         ? data.message
         : "Could not load the sales order summary. Please try again.";
+      showSummaryFailure();
       showMessage(message, "error");
       return;
     }
@@ -79,14 +87,12 @@ async function loadSummary() {
     latestSummaryRows = data.rows;
   } catch (err) {
     if (requestId === summaryRequestId) {
+      showSummaryFailure();
       showMessage("Could not reach the server. Please try again.", "error");
     }
   } finally {
     if (requestId === summaryRequestId) {
       table.setAttribute("aria-busy", "false");
-      if (resultCount.textContent === "Loading sales order summary...") {
-        resultCount.textContent = "No data loaded";
-      }
     }
   }
 }
@@ -100,6 +106,88 @@ async function loadSummary() {
 // =============================================================
 function renderTable(rows) {
 // TODO: Students to implement this function
+  const body = document.getElementById("summaryTableBody");
+  const resultCount = document.getElementById("resultCount");
+  const itemLabel = rows.length === 1 ? "order item" : "order items";
+  resultCount.textContent = `${rows.length} ${itemLabel} shown`;
+
+  if (rows.length === 0) {
+    showTablePlaceholder("No matching sales orders.");
+    return;
+  }
+
+  const genders = { M: "Male", F: "Female" };
+  const statuses = {
+    COMPLETED: { label: "Completed", className: "status-completed" },
+    PACKING: { label: "Packing", className: "status-packing" },
+    CANCELLED: { label: "Cancelled", className: "status-cancelled" },
+  };
+  body.replaceChildren();
+
+  for (const row of rows) {
+    const tr = document.createElement("tr");
+    const values = [
+      row.orderId, formatOrderDate(row.orderDate), row.customerName,
+      genders[row.gender], row.productName, row.productCategory, row.quantity,
+      formatCurrency(row.unitPrice), formatCurrency(row.totalAmount),
+    ];
+    for (const value of values) {
+      const cell = document.createElement("td");
+      cell.textContent = value ?? "—";
+      tr.appendChild(cell);
+    }
+
+    const statusCell = document.createElement("td");
+    const status = Object.hasOwn(statuses, row.status) ? statuses[row.status] : null;
+    if (status) {
+      const badge = document.createElement("span");
+      badge.className = `status-badge ${status.className}`;
+      badge.textContent = status.label;
+      statusCell.appendChild(badge);
+    } else {
+      statusCell.textContent = row.status ?? "—";
+    }
+    tr.appendChild(statusCell);
+    body.appendChild(tr);
+  }
+}
+
+function formatOrderDate(value) {
+  // Use UTC for parsing and formatting so the stored wall-clock time stays intact.
+  if (typeof value !== "string") return "—";
+  const date = new Date(`${value}Z`);
+  if (Number.isNaN(date.getTime())) return "—";
+  return date.toLocaleString("en-SG", {
+    timeZone: "UTC",
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+    hour: "2-digit",
+    minute: "2-digit",
+  });
+}
+
+function formatCurrency(value) {
+  return `S$${value.toLocaleString("en-SG", {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  })}`;
+}
+
+function showTablePlaceholder(message, rowClass = "") {
+  const row = document.createElement("tr");
+  row.className = rowClass;
+  const cell = document.createElement("td");
+  cell.colSpan = 10;
+  cell.className = "table-placeholder";
+  cell.textContent = message;
+  row.appendChild(cell);
+  document.getElementById("summaryTableBody").replaceChildren(row);
+}
+
+function showSummaryFailure() {
+  document.getElementById("resultCount").textContent = "No data loaded";
+  showTablePlaceholder("Sales order summary could not be loaded.");
 }
 
 // =============================================================
@@ -110,7 +198,7 @@ function renderTable(rows) {
 //    and average order value 
 // 3. Display the values in the stat cards
 // =============================================================
-function updateStatCards(rows) {
+function updateStatCards(summary) {
 // TODO: Students to implement this function
 }
 
