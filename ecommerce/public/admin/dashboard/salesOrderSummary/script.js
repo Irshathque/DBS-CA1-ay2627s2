@@ -13,17 +13,17 @@ document.addEventListener("DOMContentLoaded", async () => {
 
   // Set default date range: last 6 months to today
   // The summary now starts without a date restriction.
+  setDefaultFilters();
+  await loadSummary();
+});
+
+function setDefaultFilters() {
   document.getElementById("startDate").value = "";
   document.getElementById("endDate").value = "";
   document.getElementById("productCategory").value = "";
   document.getElementById("genderFilter").value = "";
   document.getElementById("statusFilter").value = "";
   document.getElementById("sortBy").value = "order_date";
-  await loadSummary();
-});
-
-function formatDate(date) {
-  return date.toISOString().split("T")[0];
 }
 
 // =============================================================
@@ -236,19 +236,8 @@ function clearTable() {
 }
 
 function resetFilters() {
-  const today = new Date();
-  const sixMonthsAgo = new Date();
-  sixMonthsAgo.setMonth(today.getMonth() - 6);
-
-  document.getElementById("startDate").value = formatDate(sixMonthsAgo);
-  document.getElementById("endDate").value = formatDate(today);
-  document.getElementById("productCategory").value = "";
-  document.getElementById("sortBy").value = "order_date";
-  document.getElementById("genderFilter").value = "";
-  document.getElementById("statusFilter").value = "";
-
-  clearTable();
-  hideMessage();
+  setDefaultFilters();
+  return loadSummary();
 }
 
 // =============================================================
