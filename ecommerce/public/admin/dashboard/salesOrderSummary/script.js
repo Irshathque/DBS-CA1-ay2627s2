@@ -1,6 +1,9 @@
 // Basic instructions are provided to guide students.
 // Students are required to implement any additional code deem necessary
 // for their app to work.
+let latestSummaryRows = [];
+let summaryRequestId = 0;
+
 document.addEventListener("DOMContentLoaded", async () => {
   // Redirect non-admins away
   if (!requireAuth(1)) return;
@@ -8,13 +11,13 @@ document.addEventListener("DOMContentLoaded", async () => {
 
   displayUsername("Admin");
 
-  // Set default date range: last 6 months to today
-  const today = new Date();
-  const sixMonthsAgo = new Date();
-  sixMonthsAgo.setMonth(today.getMonth() - 6);
-
-  document.getElementById("endDate").value = formatDate(today);
-  document.getElementById("startDate").value = formatDate(sixMonthsAgo);
+  document.getElementById("startDate").value = "";
+  document.getElementById("endDate").value = "";
+  document.getElementById("productCategory").value = "";
+  document.getElementById("genderFilter").value = "";
+  document.getElementById("statusFilter").value = "";
+  document.getElementById("sortBy").value = "order_date";
+  await loadSummary();
 });
 
 function formatDate(date) {
@@ -31,6 +34,61 @@ function formatDate(date) {
 // =============================================================
 async function loadSummary() {
 // TODO: Students to implement this function  
+  const requestId = ++summaryRequestId;
+  const table = document.getElementById("summaryTable");
+  const resultCount = document.getElementById("resultCount");
+  const filters = {
+    startDate: document.getElementById("startDate").value,
+    endDate: document.getElementById("endDate").value,
+    productCategory: document.getElementById("productCategory").value,
+    gender: document.getElementById("genderFilter").value,
+    orderStatus: document.getElementById("statusFilter").value,
+    sortBy: document.getElementById("sortBy").value,
+  };
+  const params = new URLSearchParams();
+  for (const [name, value] of Object.entries(filters)) {
+    if (value !== "") params.set(name, value);
+  }
+
+  const query = params.toString();
+  const endpoint = "/api/admin/dashboard/salesOrderSummary";
+  latestSummaryRows = [];
+  hideMessage();
+  table.setAttribute("aria-busy", "true");
+  resultCount.textContent = "Loading sales order summary...";
+
+  try {
+    const response = await fetch(query ? `${endpoint}?${query}` : endpoint, {
+      headers: getAuthHeaders(),
+    });
+    if (requestId !== summaryRequestId || handleAuthError(response)) return;
+
+    const data = await response.json().catch(() => null);
+    if (requestId !== summaryRequestId) return;
+    if (!response.ok || data?.success !== true || !Array.isArray(data.rows) ||
+        !data.summary || typeof data.summary !== "object" || Array.isArray(data.summary)) {
+      const message = response.status === 400 && typeof data?.message === "string"
+        ? data.message
+        : "Could not load the sales order summary. Please try again.";
+      showMessage(message, "error");
+      return;
+    }
+
+    renderTable(data.rows);
+    updateStatCards(data.summary);
+    latestSummaryRows = data.rows;
+  } catch (err) {
+    if (requestId === summaryRequestId) {
+      showMessage("Could not reach the server. Please try again.", "error");
+    }
+  } finally {
+    if (requestId === summaryRequestId) {
+      table.setAttribute("aria-busy", "false");
+      if (resultCount.textContent === "Loading sales order summary...") {
+        resultCount.textContent = "No data loaded";
+      }
+    }
+  }
 }
 
 // =============================================================
