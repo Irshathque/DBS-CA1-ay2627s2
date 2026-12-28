@@ -3,6 +3,12 @@
 // for their app to work.
 let latestSummaryRows = [];
 let summaryRequestId = 0;
+const genderLabels = { M: "Male", F: "Female" };
+const orderStatuses = {
+  COMPLETED: { label: "Completed", className: "status-completed" },
+  PACKING: { label: "Packing", className: "status-packing" },
+  CANCELLED: { label: "Cancelled", className: "status-cancelled" },
+};
 
 document.addEventListener("DOMContentLoaded", async () => {
   // Redirect non-admins away
@@ -55,6 +61,7 @@ async function loadSummary() {
   const query = params.toString();
   const endpoint = "/api/admin/dashboard/salesOrderSummary";
   latestSummaryRows = [];
+  document.querySelector(".btn-export").disabled = true;
   resetStatCards();
   hideMessage();
   table.setAttribute("aria-busy", "true");
@@ -86,6 +93,7 @@ async function loadSummary() {
     renderTable(data.rows);
     updateStatCards(data.summary);
     latestSummaryRows = data.rows;
+    document.querySelector(".btn-export").disabled = latestSummaryRows.length === 0;
   } catch (err) {
     if (requestId === summaryRequestId) {
       showSummaryFailure();
@@ -117,19 +125,14 @@ function renderTable(rows) {
     return;
   }
 
-  const genders = { M: "Male", F: "Female" };
-  const statuses = {
-    COMPLETED: { label: "Completed", className: "status-completed" },
-    PACKING: { label: "Packing", className: "status-packing" },
-    CANCELLED: { label: "Cancelled", className: "status-cancelled" },
-  };
   body.replaceChildren();
 
   for (const row of rows) {
     const tr = document.createElement("tr");
     const values = [
       row.orderId, formatOrderDate(row.orderDate), row.customerName,
-      genders[row.gender], row.productName, row.productCategory, row.quantity,
+      Object.hasOwn(genderLabels, row.gender) ? genderLabels[row.gender] : null,
+      row.productName, row.productCategory, row.quantity,
       formatCurrency(row.unitPrice), formatCurrency(row.totalAmount),
     ];
     for (const value of values) {
@@ -139,7 +142,7 @@ function renderTable(rows) {
     }
 
     const statusCell = document.createElement("td");
-    const status = Object.hasOwn(statuses, row.status) ? statuses[row.status] : null;
+    const status = getOrderStatus(row.status);
     if (status) {
       const badge = document.createElement("span");
       badge.className = `status-badge ${status.className}`;
@@ -151,6 +154,10 @@ function renderTable(rows) {
     tr.appendChild(statusCell);
     body.appendChild(tr);
   }
+}
+
+function getOrderStatus(status) {
+  return Object.hasOwn(orderStatuses, status) ? orderStatuses[status] : null;
 }
 
 function formatOrderDate(value) {
@@ -249,4 +256,59 @@ function resetFilters() {
 // =============================================================
 function exportCSV() {
 // Optional: Students to implement this function 
+  if (latestSummaryRows.length === 0) return;
+
+  const records = ["Order ID,Order Date,Customer Name,Gender,Product Name,Category,Qty,Unit Price,Total Amount,Status"];
+
+  for (const row of latestSummaryRows) {
+    const gender = Object.hasOwn(genderLabels, row.gender) ? genderLabels[row.gender] : row.gender;
+    const status = getOrderStatus(row.status)?.label ?? row.status;
+    const date = row.orderDate?.split(".")[0].replace("T", " ");
+    const fields = [
+      escapeCSVField(row.orderId),
+      escapeCSVField(date, true),
+      escapeCSVField(row.customerName, true),
+      escapeCSVField(gender, true),
+      escapeCSVField(row.productName, true),
+      escapeCSVField(row.productCategory, true),
+      escapeCSVField(row.quantity),
+      formatCSVAmount(row.unitPrice),
+      formatCSVAmount(row.totalAmount),
+      escapeCSVField(status, true),
+    ];
+    records.push(fields.join(","));
+  }
+
+  downloadCSV(records.join("\r\n") + "\r\n");
+}
+
+function formatCSVAmount(value) {
+  return Number.isFinite(value) ? value.toFixed(2) : "";
+}
+
+function downloadCSV(csv) {
+  const blob = new Blob(["\uFEFF", csv], {
+    type: "text/csv;charset=utf-8",
+  });
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+  const date = new Date().toLocaleDateString("sv-SE", { timeZone: "Asia/Singapore" });
+  link.href = url;
+  link.download = `sales_order_summary_${date}.csv`;
+  document.body.appendChild(link);
+  try {
+    link.click();
+  } finally {
+    link.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 0);
+  }
+}
+
+function escapeCSVField(value, protectText = false) {
+  if (value == null) return "";
+  let field = String(value);
+  if (protectText && /^\s*[=+@\-\t\r\n]/.test(field)) {
+    field = "'" + field;
+  }
+  return /[",\r\n]/.test(field) ? '"' + field.replace(/"/g, '""') + '"' : field;
 }
