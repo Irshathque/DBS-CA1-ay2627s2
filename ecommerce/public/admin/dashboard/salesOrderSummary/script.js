@@ -55,6 +55,7 @@ async function loadSummary() {
   const query = params.toString();
   const endpoint = "/api/admin/dashboard/salesOrderSummary";
   latestSummaryRows = [];
+  resetStatCards();
   hideMessage();
   table.setAttribute("aria-busy", "true");
   resultCount.textContent = "Loading sales order summary...";
@@ -168,6 +169,7 @@ function formatOrderDate(value) {
 }
 
 function formatCurrency(value) {
+  if (!Number.isFinite(value)) return "-";
   return `S$${value.toLocaleString("en-SG", {
     minimumFractionDigits: 2,
     maximumFractionDigits: 2,
@@ -186,6 +188,7 @@ function showTablePlaceholder(message, rowClass = "") {
 }
 
 function showSummaryFailure() {
+  resetStatCards();
   document.getElementById("resultCount").textContent = "No data loaded";
   showTablePlaceholder("Sales order summary could not be loaded.");
 }
@@ -200,6 +203,18 @@ function showSummaryFailure() {
 // =============================================================
 function updateStatCards(summary) {
 // TODO: Students to implement this function
+  document.getElementById("statTotalOrders").textContent = formatCount(summary.totalOrders);
+  document.getElementById("statTotalRevenue").textContent = formatCurrency(summary.totalRevenue);
+  document.getElementById("statTotalCustomers").textContent = formatCount(summary.totalCustomers);
+  document.getElementById("statAvgOrder").textContent = formatCurrency(summary.averageOrderValue);
+}
+
+function formatCount(value) {
+  return Number.isFinite(value) ? value.toLocaleString("en-SG") : "-";
+}
+
+function resetStatCards() {
+  updateStatCards({});
 }
 
 function clearTable() {
@@ -217,10 +232,7 @@ function clearTable() {
     </tr>`;
 
   // Reset stat cards
-  ["statTotalOrders", "statTotalRevenue", "statTotalCustomers", "statAvgOrder"]
-    .forEach((id) => {
-      document.getElementById(id).textContent = "–";
-    });
+  resetStatCards();
 }
 
 function resetFilters() {
